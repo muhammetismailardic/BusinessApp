@@ -9,5 +9,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
 {
     public class EfCategoryDal : EfEntityRepositoryBase<Category,CarpetWashContext>, ICategoryDal
     {
+        public EfCategoryDal(CarpetWashContext context) : base(context)
+        {
+        }
     }
 }

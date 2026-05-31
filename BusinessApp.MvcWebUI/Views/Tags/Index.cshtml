@@ -8,13 +8,13 @@
 <!-- Responsive table -->
 <div class="col-md-12">
     <div class="panel panel-default">
-        <header class="panel-heading"><a asp-controller="Tags" asp-action="Create">Create New</a></header>
+        <header class="panel-heading"><a asp-controller="Tags" asp-action="Create"><i class="bi bi-plus-circle"></i> Create New</a></header>
         <div class="panel-body">
-            <table class="table table-striped footable">
+            <table class="table table-striped admin-data-table">
                 <thead>
                     <tr>
-                        <th data-toggle="phone,tablet">Content Id</th>
-                        <th data-toggle="true">Tag Name</th>
+                        <th>Content Id</th>
+                        <th>Tag Name</th>
                         <th data-hide="phone,tablet">Created At</th>
                         <th data-hide="phone,tablet">Updated At</th>
                         <th data-hide="phone">Action</th>
@@ -38,11 +38,13 @@
                             @Html.DisplayFor(modelItem => item.UpdatedAt)
                         </td>
                         <td>
-                            <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                            <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                            <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            <div class="admin-actions">
+                                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            </div>
                         </td>
-                        <td data-value="3"><span class="label label-warning">Suspended</span></td>
+                        <td><span class="admin-status is-active">Active</span></td>
                     </tr>
                     }
                 </tbody>
@@ -52,8 +54,3 @@
 </div>
 <!-- /Responsive table -->
 
-<style>
-    table table-striped footable, th, td {
-        vertical-align: middle !important;
-    }
-</style>

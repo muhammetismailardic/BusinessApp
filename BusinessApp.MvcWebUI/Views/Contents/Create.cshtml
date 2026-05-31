@@ -1,6 +1,8 @@
 ﻿@model BusinessApp.CarpetWash.MvcWebUI.Models.ContentViewModel
 @{
-    ViewData["Title"] = "Create";
+    var contentTypeLabel = Model.DisplayTypeName ?? Model.Type.ToString();
+    ViewData["Title"] = $"Create {contentTypeLabel}";
+    ViewData["AdminContentType"] = Model.Type;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
@@ -8,15 +10,20 @@
 <!-- Basic form -->
 <div class="col-md-12">
     <div class="panel panel-default">
-        <header class="panel-heading">Create New @Model.Type</header>
+        <header class="panel-heading">Create New @contentTypeLabel</header>
         <div class="panel-body">
             <form role="form" asp-action="Create" enctype="multipart/form-data">
                 <input asp-for="Type" class="form-control" type="hidden" />
                 <input asp-for="UserId" class="form-control" type="hidden" />
+                <input asp-for="CategoryId" class="form-control" type="hidden" />
 
                 <div class="form-group">
-                    <label class="control-label">Select Category</label>
-                    <select asp-for="CategoryId" class="form-control" asp-items="Model.CategoryList"></select>
+                    <label class="control-label">Category</label>
+                    <div class="d-flex flex-column gap-1 rounded-3 border bg-light px-3 py-2">
+                        <strong>@Model.CategoryName</strong>
+                        <small class="text-muted">Selected automatically for @contentTypeLabel content.</small>
+                    </div>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
 
                 <div class="form-group">
@@ -51,12 +58,15 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="control-label">Insert Tags Below</label><br />
-                    <input type="text" data-role="tagsinput" name="tags" value="">
+                    <label class="control-label">Tags</label>
+                    <input type="text" class="form-control" name="tags" value="" placeholder="temizlik, hali, servis">
+                    <small class="form-text text-muted">Separate tags with commas.</small>
                 </div>
 
-                <button type="submit" class="btn btn-success">Create @Model.Type</button>
-                <a asp-action="Index" asp-route-type="@Model.Type" class="btn btn-danger">Back to List</a>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Create @contentTypeLabel</button>
+                    <a asp-action="Index" asp-route-type="@Model.Type" asp-route-IsFrontSideIndex="@false" class="btn btn-danger">Back to List</a>
+                </div>
             </form>
         </div>
     </div>

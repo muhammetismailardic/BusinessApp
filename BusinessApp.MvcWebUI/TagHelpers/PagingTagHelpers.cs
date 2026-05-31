@@ -1,10 +1,6 @@
-﻿using BusinessApp.CarpetWash.Entities.Concrete.Enums;
+using BusinessApp.CarpetWash.Entities.Concrete.Enums;
 using Microsoft.AspNetCore.Razor.TagHelpers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace BusinessApp.CarpetWash.MvcWebUI.TagHelpers
 {
@@ -28,36 +24,53 @@ namespace BusinessApp.CarpetWash.MvcWebUI.TagHelpers
 
         public override void Process(TagHelperContext context, TagHelperOutput output)
         {
-            output.TagName = "div class='blog-pagination'";
-            
-            StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.Append("<ul class='justify-content-center'>");
+            if (PageCount <= 1)
+            {
+                output.SuppressOutput();
+                return;
+            }
 
-            stringBuilder.AppendFormat("<li>");
-            stringBuilder.AppendFormat("<a href='#'>");
-            stringBuilder.AppendFormat("<i class='icofont-rounded-left'>");
-            stringBuilder.AppendFormat("</i>");
-            stringBuilder.AppendFormat("</a>");
-            stringBuilder.AppendFormat("</i>");
+            output.TagName = "nav";
+            output.TagMode = TagMode.StartTagAndEndTag;
+            output.Attributes.SetAttribute("class", "blog-pagination");
+            output.Attributes.SetAttribute("aria-label", "Sayfalar");
+
+            var stringBuilder = new StringBuilder();
+            var isFrontSideIndex = IsFrontSideIndex.ToString().ToLowerInvariant();
+            stringBuilder.Append("<ul class=\"pagination justify-content-center\">");
+
+            AppendPageItem(stringBuilder, CurrentPage - 1, CurrentPage <= 1, false, "<i class=\"bi bi-chevron-left\"></i>", isFrontSideIndex);
 
             for (int i = 1; i <= PageCount; i++)
             {
-                stringBuilder.AppendFormat("<li class='{0}'>", i == CurrentPage ? "active" : "");
-                stringBuilder.AppendFormat("<a href='/Contents/index?type={0}&IsFrontSideIndex={1}&page={2}'>{3}</a>",
-                    CurrentType, IsFrontSideIndex, i, i);
-                stringBuilder.Append("</li>");
+                AppendPageItem(stringBuilder, i, false, i == CurrentPage, i.ToString(), isFrontSideIndex);
             }
 
-            stringBuilder.AppendFormat("<li>");
-            stringBuilder.AppendFormat("<a href='#'>");
-            stringBuilder.AppendFormat("<i class='icofont-rounded-right'>");
-            stringBuilder.AppendFormat("</i>");
-            stringBuilder.AppendFormat("</a>");
-            stringBuilder.AppendFormat("</i>");
+            AppendPageItem(stringBuilder, CurrentPage + 1, CurrentPage >= PageCount, false, "<i class=\"bi bi-chevron-right\"></i>", isFrontSideIndex);
+            stringBuilder.Append("</ul>");
 
             output.Content.SetHtmlContent(stringBuilder.ToString());
+        }
 
-            base.Process(context, output);
+        private void AppendPageItem(StringBuilder stringBuilder, int page, bool isDisabled, bool isActive, string label, string isFrontSideIndex)
+        {
+            var itemClasses = new StringBuilder("page-item");
+            if (isDisabled)
+            {
+                itemClasses.Append(" disabled");
+            }
+
+            if (isActive)
+            {
+                itemClasses.Append(" active");
+            }
+
+            var href = isDisabled
+                ? "#"
+                : $"/Content/Index?type={CurrentType}&IsFrontSideIndex={isFrontSideIndex}&page={page}";
+
+            var ariaCurrent = isActive ? " aria-current=\"page\"" : string.Empty;
+            stringBuilder.Append($"<li class=\"{itemClasses}\"><a class=\"page-link\" href=\"{href}\"{ariaCurrent}>{label}</a></li>");
         }
     }
 }

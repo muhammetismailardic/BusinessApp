@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using BusinessApp.CarpetWash.Entities.Concrete
 @using BusinessApp.CarpetWash.Entities.Concrete.Enums
 
@@ -7,27 +7,26 @@
 
 @if (SignInManager.IsSignedIn(User))
 {
-
-    <li class="drop-down">
-        <a href="">Merhaba, @UserManager.GetUserName(User)!</a>
-        <ul>
-            <li class="drop-down">
-                <a asp-controller="Admin" asp-action="Index">Admin Home</a>
-                <ul>
-                    <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Post">Post Oluştur</a></li>
-                    <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Service">Hizmet Oluştur</a></li>
-                    <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.ServiceRegion">Hizmet Bölgesi Oluştur</a></li>
-                </ul>
-            </li>
-            <li><a asp-controller="Account" asp-action="Index">Hesabım</a></li>
-            <li>
-                <a type="submit" asp-controller="Account" asp-action="LogOut" method="post" id="logoutForm"><i class="icofont-sign-out"></i> Sign Out</a>
-            </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Merhaba, @UserManager.GetUserName(User)!
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin Home</a></li>
+            <li><a class="dropdown-item" asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Post">Post Oluştur</a></li>
+            <li><a class="dropdown-item" asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Service">Hizmet Oluştur</a></li>
+            <li><a class="dropdown-item" asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.ServiceRegion">Hizmet Bölgesi Oluştur</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" asp-controller="Account" asp-action="Index">Hesabım</a></li>
+            <li><a class="dropdown-item" asp-controller="Account" asp-action="LogOut" id="logoutForm"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
         </ul>
     </li>
-
 }
 else
 {
-    <li><a href="#" id="topnavbar-login-btn" class="nav-link text-dark" data-toggle="modal" data-target="#login-modal"><i class="icofont-sign-in"></i> Sign In</a></li>
+    <li class="nav-item">
+        <a href="#" id="topnavbar-login-btn" class="nav-link nav-cta" data-bs-toggle="modal" data-bs-target="#login-modal">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </a>
+    </li>
 }

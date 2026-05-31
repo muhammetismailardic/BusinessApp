@@ -8,8 +8,17 @@
 <!-- Responsive table -->
 <div class="col-md-12">
     <div class="panel panel-default">
+        <header class="panel-heading">
+            <span>Features</span>
+            <div class="admin-actions mt-2">
+                <a asp-controller="Feature" asp-action="Create" asp-route-type="HomeFeature">Home</a>
+                <a asp-controller="Feature" asp-action="Create" asp-route-type="AboutFeature">About</a>
+                <a asp-controller="Feature" asp-action="Create" asp-route-type="ContactFeature">Contact</a>
+                <a asp-controller="Feature" asp-action="Create" asp-route-type="HomeFeatureExcerpt">Home Excerpt</a>
+            </div>
+        </header>
         <div class="panel-body">
-            <table class="table">
+            <table class="table table-striped admin-data-table">
                 <thead>
                     <tr>
                         <th>
@@ -32,7 +41,7 @@
                     {
                         <tr>
                             <td>
-                                <img src="~/images/features/@item.Image" class="img-fluid img-thumbnail" alt="Sheep" height="150" width="150" asp-append-version="true">
+                                <img src="~/images/features/@(item.Image?.Split(',').FirstOrDefault())" class="admin-thumb" alt="@item.Type" asp-append-version="true">
                             </td>
                             <td>
                                 @Html.DisplayFor(modelItem => item.Type)
@@ -44,9 +53,11 @@
                                 @Html.DisplayFor(modelItem => item.UpdatedAt)
                             </td>
                             <td>
-                                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                <div class="admin-actions">
+                                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                </div>
                             </td>
                         </tr>
                     }

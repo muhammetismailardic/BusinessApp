@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Delete";
+    ViewData["AdminContentType"] = Model.Type;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
@@ -15,7 +16,7 @@
             <form asp-action="Delete">
                 <input type="hidden" asp-for="Id" />
                 <button type="submit" class="btn btn-danger">Delete</button>
-                <a asp-action="Index" asp-route-type="@Model.Type" class="btn btn-default">Back to List</a>
+                <a asp-action="Index" asp-route-type="@Model.Type" asp-route-IsFrontSideIndex="@false" class="btn btn-default">Back to List</a>
             </form>
         </div>
     </div>

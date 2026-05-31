@@ -9,5 +9,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
 {
     public class EfFeatureDal : EfEntityRepositoryBase<Feature, CarpetWashContext>, IFeatureDal
     {
+        public EfFeatureDal(CarpetWashContext context) : base(context)
+        {
+        }
     }
 }

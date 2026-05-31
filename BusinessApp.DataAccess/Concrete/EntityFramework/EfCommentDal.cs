@@ -9,5 +9,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
 {
     public class EfCommentDal : EfEntityRepositoryBase<Comment, CarpetWashContext>, ICommentDal
     {
+        public EfCommentDal(CarpetWashContext context) : base(context)
+        {
+        }
     }
 }

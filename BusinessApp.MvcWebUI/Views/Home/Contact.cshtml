@@ -1,81 +1,128 @@
 @model BusinessApp.CarpetWash.Entities.Concrete.Feature
-<!-- ======= Breadcrumbs ======= -->
-<section id="breadcrumbs" class="breadcrumbs">
+
+@{
+    string[] featureDetails = SplitFeatureValue(Model?.FeatureDetails);
+    var mapUrl = BuildMapUrl(Model?.Location);
+    var locationText = GetFeatureValue(featureDetails, 0, "İstanbul");
+    var email = GetFeatureValue(featureDetails, 1, "info@temizpakhaliyikama.com");
+    var phone = GetFeatureValue(featureDetails, 2, "+90 530 223 5241");
+}
+
+<section id="contact" class="contact contact-page">
     <div class="container">
-
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>Bizim ile iletişime geçin!</h2>
-            <ol>
-                <li><a href="index.html">Anasayfa</a></li>
-                <li>İletişim</li>
-            </ol>
-        </div>
-
-    </div>
-</section><!-- End Breadcrumbs -->
-<!-- ======= Contact Section ======= -->
-<div class="map-section">
-    <iframe style="border:0; width: 100%; height: 350px;" src="@Model.Location" frameborder="0" allowfullscreen></iframe>
-</div>
-<section id="contact" class="contact">
-    <div class="container">
-        <div class="row justify-content-center" data-aos="fade-up">
-            <div class="col-lg-10">
-                @{
-                    string[] featureDetails = Model.FeatureDetails.Split(',');
-                    <div class="info-wrap">
-                        <div class="row">
-                            <div class="col-lg-4 info">
-                                <i class="icofont-google-map"></i>
-                                <h4>Konum:</h4>
-                                <p>@featureDetails[0]</p>
-                            </div>
-
-                            <div class="col-lg-4 info mt-4 mt-lg-0">
-                                <i class="icofont-envelope"></i>
-                                <h4>Email:</h4>
-                                <p>@featureDetails[1]</p>
-                            </div>
-
-                            <div class="col-lg-4 info mt-4 mt-lg-0">
-                                <i class="icofont-phone"></i>
-                                <h4>Telefon:</h4>
-                                <p>@featureDetails[2]</p>
-                            </div>
-                        </div>
-                    </div>
-                }
+        <div class="contact-shell">
+            <div class="contact-heading">
+                <span class="page-kicker">Gürpak</span>
+                <h1>Bizim ile iletişime geçin!</h1>
             </div>
-        </div>
-        <div class="row mt-5 justify-content-center" data-aos="fade-up">
-            <div class="col-lg-10">
-                <form action="forms/contact.php" method="post" role="form" class="php-email-form">
-                    <div class="form-row">
-                        <div class="col-md-6 form-group">
-                            <input type="text" name="name" class="form-control" id="name" placeholder="isminiz" data-rule="minlen:4" data-msg="Please enter at least 4 chars" disabled/>
-                            <div class="validate"></div>
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <input type="email" class="form-control" name="email" id="email" placeholder="Email Adresi" data-rule="email" data-msg="Please enter a valid email" disabled/>
-                            <div class="validate"></div>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <input type="text" class="form-control" name="subject" id="subject" placeholder="Konu" data-rule="minlen:4" data-msg="Please enter at least 8 chars of subject" disabled/>
-                        <div class="validate"></div>
-                    </div>
-                    <div class="form-group">
-                        <textarea class="form-control" name="message" rows="5" data-rule="required" data-msg="Please write something for us" placeholder="Mesajınız." disabled></textarea>
-                        <div class="validate"></div>
-                    </div>
-                    <div class="mb-3">
-                        <div class="loading">Loading</div>
-                        <div class="error-message"></div>
-                        <div class="sent-message">Your message has been sent. Thank you!</div>
-                    </div>
-                    <div class="text-center"><button type="submit" disabled>Mesaj Gönder</button></div>
-                </form>
+
+            <div class="contact-layout">
+                <div class="contact-map-card">
+                    <iframe src="@mapUrl" title="Gürpak konum haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                </div>
+
+                <div class="contact-info-stack">
+                    <a class="contact-info-card" href="@($"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(Model?.Location ?? locationText)}")" target="_blank" rel="noopener">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>
+                            <strong>Konum</strong>
+                            <small>@locationText</small>
+                        </span>
+                    </a>
+
+                    <a class="contact-info-card" href="mailto:@email">
+                        <i class="bi bi-envelope"></i>
+                        <span>
+                            <strong>Email</strong>
+                            <small>@email</small>
+                        </span>
+                    </a>
+
+                    <a class="contact-info-card" href="@($"tel:{NormalizePhone(phone)}")">
+                        <i class="bi bi-telephone"></i>
+                        <span>
+                            <strong>Telefon</strong>
+                            <small>@phone</small>
+                        </span>
+                    </a>
+                </div>
             </div>
+
+            <form id="contactMailForm" role="form" class="php-email-form contact-form" data-email="@email">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" name="name" class="form-control" placeholder="İsminiz" required />
+                    </div>
+                    <div class="col-md-6">
+                        <input type="email" class="form-control" name="email" placeholder="Email Adresi" required />
+                    </div>
+                </div>
+                <input type="text" class="form-control" name="subject" placeholder="Konu" required />
+                <textarea class="form-control" name="message" rows="5" placeholder="Mesajınız." required></textarea>
+                <div class="contact-form-actions">
+                    <button type="submit">Mesaj Gönder</button>
+                    <span>Mail uygulamanız açılarak mesaj hazırlanır.</span>
+                </div>
+            </form>
         </div>
     </div>
-</section><!-- End Contact Section -->
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('contactMailForm');
+            if (!form) {
+                return;
+            }
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                const targetEmail = form.dataset.email || 'info@temizpakhaliyikama.com';
+                const formData = new FormData(form);
+                const name = formData.get('name') || '';
+                const sender = formData.get('email') || '';
+                const subject = formData.get('subject') || 'İletişim Formu';
+                const message = formData.get('message') || '';
+                const body = `İsim: ${name}\nEmail: ${sender}\n\n${message}`;
+
+                window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            });
+        });
+    </script>
+}
+
+@functions {
+    private static string[] SplitFeatureValue(string value)
+    {
+        return (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private static string GetFeatureValue(string[] values, int index, string fallback)
+    {
+        return index >= 0 && index < values.Length && !string.IsNullOrWhiteSpace(values[index]) ? values[index] : fallback;
+    }
+
+    private static string BuildMapUrl(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "https://www.google.com/maps?q=Istanbul%20Turkey&output=embed";
+        }
+
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        return $"https://www.google.com/maps?q={Uri.EscapeDataString(trimmed)}&output=embed";
+    }
+
+    private static string NormalizePhone(string value)
+    {
+        return new string((value ?? string.Empty).Where(character => char.IsDigit(character) || character == '+').ToArray());
+    }
+}

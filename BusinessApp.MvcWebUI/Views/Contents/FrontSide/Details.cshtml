@@ -1,176 +1,157 @@
-﻿@model BusinessApp.CarpetWash.Entities.Concrete.Content
+@model BusinessApp.CarpetWash.Entities.Concrete.Content
 @using Microsoft.AspNetCore.Identity
 @using BusinessApp.CarpetWash.Entities.Concrete
+@using BusinessApp.CarpetWash.Entities.Concrete.Enums
 
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 
 @{
     ViewData["Title"] = Model.Title.ToString();
+    var pageLabel = Model.Type == ContentType.Service ? "Hizmetler" : "Blog";
+    var authorName = Model.User?.UserName ?? "Gürpak";
+    var authorImage = string.IsNullOrWhiteSpace(Model.User?.Image) ? "anonymous.jpg" : Model.User.Image;
+    var comments = Model.Comments ?? new List<Comment>();
+    var currentUser = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+    var currentUserName = currentUser?.UserName ?? currentUser?.Name ?? "Kullanıcı";
+    var detailText = string.IsNullOrWhiteSpace(Model.Text) ? Model.Excerpt : Model.Text;
 }
 
 <main id="main">
 
-    <!-- ======= Breadcrumbs ======= -->
-    <section id="breadcrumbs" class="breadcrumbs">
+    <section id="breadcrumbs" class="page-hero page-hero-compact">
         <div class="container">
-
-            <div class="d-flex justify-content-between align-items-center">
-                <h2>Blog</h2>
-                <ol>
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">@pageLabel</span>
+                    <h1>@Model.Title</h1>
+                </div>
+                <ol class="page-breadcrumb">
                     <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
-                    <li>Blog</li>
+                    <li>@pageLabel</li>
+                    <li>@Model.Title</li>
                 </ol>
             </div>
-
         </div>
-    </section><!-- End Breadcrumbs -->
-    <!-- ======= Blog Section ======= -->
-    <section id="blog" class="blog">
+    </section>
+
+    <section id="blog" class="blog detail-page-section">
         <div class="container">
 
-            <div class="row">
-
+            <div class="row g-4 align-items-start">
                 <div class="col-lg-8 entries">
-
-                    <article class="entry entry-single" data-aos="fade-up">
-
-                        <div class="entry-img">
-                            <img src="~/images/content/@Model.Image" alt="" class="img-fluid">
+                    <article class="detail-card">
+                        <div class="detail-media">
+                            <img src="~/images/content/@Model.Image" alt="@Model.Title" class="img-fluid">
                         </div>
 
-                        <h1 class="entry-title"> <a href="#">@Model.Title</a> </h1>
-
-                        <div class="entry-meta">
-                            <ul>
-                                <li class="d-flex align-items-center"><i class="icofont-user"></i> <a href="blog-single.html">@Model.User.UserName</a></li>
-                                <li class="d-flex align-items-center"><i class="icofont-wall-clock"></i> <a href="blog-single.html"><time datetime="2020-01-01">@Model.CreatedAt</time></a></li>
-                                <li class="d-flex align-items-center"><i class="icofont-wall-clock"></i> <a href="blog-single.html"><time datetime="2020-01-01">@Model.UpdatedAt</time></a></li>
-                                <li class="d-flex align-items-center"><i class="icofont-comment"></i> <a href="blog-single.html">@Model.Comments.Count Comments</a></li>
-                            </ul>
-                        </div>
-
-                        <div class="entry-content">
-                            <p>@Html.Raw(Model.Text)</p>
-                        </div>
-
-                        <div class="entry-footer clearfix">
-                            <div class="float-left">
-                                <i class="icofont-folder"></i>
-                                <ul class="cats">
-                                    <li><a href="#">@Model.Category.Name</a></li>
-                                </ul>
-
-                                <i class="icofont-tags"></i>
-                                <ul class="tags">
-                                    @foreach (var item in Model.Tags)
-                                    {
-                                        <li><a href="#">@item.Name</a></li>
-                                    }
-                                </ul>
+                        <div class="detail-article-body">
+                            <div class="detail-meta">
+                                <span><i class="bi bi-person"></i>@authorName</span>
+                                <span><i class="bi bi-calendar3"></i>@Model.UpdatedAt.ToString("dd.MM.yyyy")</span>
+                                <span><i class="bi bi-chat-dots"></i>@comments.Count Yorum</span>
                             </div>
 
-                            <div class="float-right share">
-                                <a href="" title="Share on Twitter"><i class="icofont-twitter"></i></a>
-                                <a href="" title="Share on Facebook"><i class="icofont-facebook"></i></a>
-                                <a href="" title="Share on Instagram"><i class="icofont-instagram"></i></a>
+                            <h2 class="detail-title">@Model.Title</h2>
+
+                            <div class="detail-content">
+                                @Html.Raw(detailText)
                             </div>
 
+                            <div class="detail-footer">
+                                @if (Model.Category != null)
+                                {
+                                    <a class="detail-chip" href="#">@Model.Category.Name</a>
+                                }
+
+                                @foreach (var item in Model.Tags)
+                                {
+                                    <a class="detail-chip" href="#">@item.Name</a>
+                                }
+                            </div>
                         </div>
+                    </article>
 
-                    </article><!-- End blog entry -->
-
-                    <div class="blog-author clearfix" data-aos="fade-up">
-                        <img src="~/images/users/@Model.User.Image" class="rounded-circle float-left" alt="">
-                        <h4>@Model.User.UserName</h4>
-                        <div class="social-links">
-                            <a href="https://twitters.com/#"><i class="icofont-twitter"></i></a>
-                            <a href="https://facebook.com/#"><i class="icofont-facebook"></i></a>
-                            <a href="https://instagram.com/#"><i class="icofont-instagram"></i></a>
+                    <section class="detail-author">
+                        <img src="~/images/users/@authorImage" alt="@authorName">
+                        <div>
+                            <span class="page-kicker">Yazar</span>
+                            <h3>@authorName</h3>
+                            <p>@(string.IsNullOrWhiteSpace(Model.User?.Biography) ? "Gürpak Halı Yıkama hizmetleri." : Model.User.Biography)</p>
                         </div>
-                        <p>@Model.User.Biography</p>
-                    </div><!-- End blog author bio -->
+                    </section>
 
-                    <div class="blog-comments" data-aos="fade-up">
-
+                    <section class="comment-panel">
                         <div class="reply-form">
-                            <h4>Yorumunuz..</h4>
-                            <p> İşaretli bölgeleri doldurunuz!. * </p>
+                            <h3>Yorumunuz</h3>
+                            <p>İşaretli alanları doldurunuz.</p>
 
-                            @{
-                                if (SignInManager.IsSignedIn(User))
-                                {
-                                    <form role="form" asp-controller="Comment" asp-action="Create">
-                                        <div class="row">
-                                            <input name="ContentId" class="form-control" value="@Model.Id" type="hidden">
-                                            <input name="UserId" class="form-control" value="@Model.UserId" type="hidden">
-                                            <input name="IsAnonymous" class="form-control" value="False" type="hidden">
-                                            <input name="Email" class="form-control" value="@Model.User.Email" type="hidden">
-                                            <input name="Name" class="form-control" value="@Model.User.UserName" type="hidden">
-                                        </div>
-                                        <div class="row">
-                                            <div class="col form-group">
-                                                <textarea name="Text" class="form-control" placeholder="Your Comment*" required maxlength="512"></textarea>
-                                            </div>
-                                        </div>
-                                        <button type="submit" class="btn btn-primary">Oluştur</button>
-                                    </form>
-                                }
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <form class="comment-form" role="form" asp-controller="Comment" asp-action="Create">
+                                    <input name="ContentId" value="@Model.Id" type="hidden">
+                                    <input name="UserId" value="@currentUser?.Id" type="hidden">
+                                    <input name="IsAnonymous" value="False" type="hidden">
+                                    <input name="Email" value="@currentUser?.Email" type="hidden">
+                                    <input name="Name" value="@currentUserName" type="hidden">
 
-                                else
-                                {
-                                    <form role="form" asp-controller="Comment" asp-action="Create">
-                                        <div class="row">
-                                            <input name="ContentId" class="form-control" value="@Model.Id" type="hidden">
-                                            <input name="IsAnonymous" class="form-control" value="True" type="hidden">
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-md-6 form-group">
-                                                <input name="Name" type="text" class="form-control" placeholder="Your Name*" required maxlength="64">
-                                            </div>
-                                            <div class="col-md-6 form-group">
-                                                <input name="Email" type="text" class="form-control" placeholder="Your Email*" required>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col form-group">
-                                                <textarea name="Text" class="form-control" placeholder="Your Comment*" required maxlength="512"></textarea>
-                                            </div>
-                                        </div>
-                                        <button type="submit" class="btn btn-primary">Oluştur</button>
-                                    </form>
-                                }
+                                    <textarea name="Text" class="form-control" placeholder="Yorumunuz*" required maxlength="512" rows="4"></textarea>
+                                    <button type="submit" class="btn btn-primary">Oluştur</button>
+                                </form>
                             }
-                        </div><br>
+                            else
+                            {
+                                <form class="comment-form" role="form" asp-controller="Comment" asp-action="Create">
+                                    <input name="ContentId" value="@Model.Id" type="hidden">
+                                    <input name="IsAnonymous" value="True" type="hidden">
 
-                        <h4 class="comments-count">@Model.Comments.Count Yorum</h4>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <input name="Name" type="text" class="form-control" placeholder="Adınız*" required maxlength="64">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input name="Email" type="email" class="form-control" placeholder="E-posta adresiniz*" required>
+                                        </div>
+                                    </div>
 
-                        @foreach (var item in @Model.Comments)
-                        {
-                            var userPic = @item.User != null ? (@item.User.Image == null ? "anonymous.jpg" : @item.User.Image) : "anonymous.jpg";
+                                    <textarea name="Text" class="form-control" placeholder="Yorumunuz*" required maxlength="512" rows="4"></textarea>
+                                    <button type="submit" class="btn btn-primary">Oluştur</button>
+                                </form>
+                            }
+                        </div>
 
-                            <div id="comment-@item.Id" class="comment clearfix">
-                                <img src="~/images/users/@userPic" class="comment-img  float-left" alt="">
-                                <h5><a href="#">@item.Name</a> </h5>
-                                <time datetime="2020-01-01">@item.UpdatedAt</time>
-                                <p>
-                                    @item.Text
-                                </p>
+                        <div class="comment-list">
+                            <h3>@comments.Count Yorum</h3>
 
-                            </div><!-- End comment #1 -->
-                        }
-                    </div><!-- End blog comments -->
+                            @if (!comments.Any())
+                            {
+                                <p class="comment-empty">Henüz yorum yapılmamış.</p>
+                            }
 
-                </div><!-- End blog entries list -->
+                            @foreach (var item in comments.OrderByDescending(comment => comment.CreatedAt))
+                            {
+                                var userPic = item.User != null ? (item.User.Image == null ? "anonymous.jpg" : item.User.Image) : "anonymous.jpg";
+
+                                <div id="comment-@item.Id" class="comment-item">
+                                    <img src="~/images/users/@userPic" alt="@item.Name">
+                                    <div>
+                                        <h4>@item.Name</h4>
+                                        <time>@(item.UpdatedAt ?? item.CreatedAt).ToString("dd.MM.yyyy")</time>
+                                        <p>@item.Text</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                </div>
 
                 <div class="col-lg-4">
-                    @{
+                    <div class="sidebar-sticky">
                         @await Component.InvokeAsync("SideBar", new { type = Model.Type, id = Model.Id })
-                    }
-
-                </div><!-- End blog sidebar -->
+                    </div>
+                </div>
             </div>
         </div>
-    </section><!-- End Blog Section -->
+    </section>
 
-</main><!-- End #main -->
+</main>

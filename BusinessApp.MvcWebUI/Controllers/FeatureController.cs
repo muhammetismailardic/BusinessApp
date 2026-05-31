@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class FeatureController : Controller
     {
         private IFeatureService _featureService;
@@ -39,26 +40,23 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         }
 
         // GET: Feature/Details/5
-        //public async Task<IActionResult> Details(int? id)
-        //{
-        //    if (id == null)
-        //    {
-        //        return NotFound();
-        //    }
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
 
-        //    var feature = await _context.Feature
-        //        .Include(f => f.User)
-        //        .FirstOrDefaultAsync(m => m.Id == id);
-        //    if (feature == null)
-        //    {
-        //        return NotFound();
-        //    }
+            var feature = await _featureService.FindFeatureByIdAsync(id);
+            if (feature == null)
+            {
+                return NotFound();
+            }
 
-        //    return View(feature);
-        //}
+            return View(feature);
+        }
 
         // GET: Feature/Create
-        [Authorize]
         public async Task<IActionResult> Create(ContentType type)
         {
             var result = await _featureService.GetByFeatureType(type);
@@ -83,7 +81,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize]
         public async Task<IActionResult> Create([Bind("Id,UserId,Title,Excerpt,FeatureTitles,FeatureDetails,ProfileImage,Location,Type,CreatedAt,UpdatedAt")] FeatureViewModel featureViewModel)
         {
             if (ModelState.IsValid)
@@ -124,7 +121,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         }
 
         // GET: Feature/Edit/5
-        [Authorize]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -161,7 +157,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         // more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize]
         public async Task<IActionResult> Edit(int id, [Bind("Id,UserId,Title,Excerpt,FeatureTitles,FeatureDetails,CurrentImage,ProfileImage,Location,Type,CreatedAt,UpdatedAt")] FeatureViewModel featureViewModel)
         {
             if (id != featureViewModel.Id)
@@ -229,7 +224,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         }
 
         // GET: Feature/Delete/5
-        [Authorize]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -250,16 +244,17 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         // POST: Feature/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var feature = await _featureService.FindFeatureByIdAsync(id);
 
             if (feature.Image != null)
             {
-                //Old Image Delete operation goes here
-                var directory = _fileExtentions._rootImageDirectory + "/features/" + feature.Image;
-                _fileExtentions.DeleteFile(directory);
+                foreach (var image in feature.Image.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var directory = _fileExtentions._rootImageDirectory + "/features/" + image;
+                    _fileExtentions.DeleteFile(directory);
+                }
             }
 
             await _featureService.DeleteAsync(id);
@@ -267,7 +262,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize]
         private async Task<bool> FeatureExists(int id)
         {
             return await _featureService.Exist(id);

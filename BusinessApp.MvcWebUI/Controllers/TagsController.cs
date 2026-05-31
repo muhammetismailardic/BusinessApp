@@ -7,18 +7,22 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework;
 using BusinessApp.CarpetWash.Entities.Concrete;
+using BusinessApp.CarpetWash.Entities.Concrete.Enums;
 using BusinessApp.CarpetWash.Business.Abstract;
 using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrator")]
     public class TagsController : Controller
     {
         private readonly ITagService _tagService;
-        public TagsController(ITagService tagService)
+        private readonly IContentService _contentService;
+
+        public TagsController(ITagService tagService, IContentService contentService)
         {
             _tagService = tagService;
+            _contentService = contentService;
         }
 
         // GET: Tags
@@ -45,10 +49,10 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         }
 
         // GET: Tags/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            //TODO: This can be added later on.
-            //ViewData["ContentId"] = new SelectList(_context.Contents, "Id", "Id");
+            var contents = await _contentService.GetAllContentsAsync(ContentType.All);
+            ViewData["ContentId"] = new SelectList(contents, "Id", "Title");
             return View();
         }
 
@@ -60,14 +64,15 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         [Authorize]
         public async Task<IActionResult> Create([Bind("Id,ContentId,Slug,ItemType,Name,CreatedAt,UpdatedAt")] Tag tag)
         {
-            //TODO: This can be added later on.
             if (ModelState.IsValid)
             {
-                //_context.Add(tag);
-                //await _context.SaveChangesAsync();
+                tag.CreatedAt = DateTime.Now;
+                tag.UpdatedAt = DateTime.Now;
+                await _tagService.CreateAsync(tag);
                 return RedirectToAction(nameof(Index));
             }
-            //ViewData["ContentId"] = new SelectList(_context.Contents, "Id", "Id", tag.ContentId);
+            var contents = await _contentService.GetAllContentsAsync(ContentType.All);
+            ViewData["ContentId"] = new SelectList(contents, "Id", "Title", tag.ContentId);
             return View(tag);
         }
 
@@ -85,7 +90,8 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             {
                 return NotFound();
             }
-            //ViewData["ContentId"] = new SelectList(_context.Contents, "Id", "Id", tag.ContentId);
+            var contents = await _contentService.GetAllContentsAsync(ContentType.All);
+            ViewData["ContentId"] = new SelectList(contents, "Id", "Title", tag.ContentId);
             return View(tag);
         }
 

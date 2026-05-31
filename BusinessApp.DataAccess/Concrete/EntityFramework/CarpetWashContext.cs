@@ -20,17 +20,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
         public virtual DbSet<User> User { get; set; }
         public virtual DbSet<Banner> Banners { get; set; }
 
-        // Parameterless contsractor
-        public CarpetWashContext() { }
         public CarpetWashContext(DbContextOptions<CarpetWashContext> options) : base(options) { }
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                optionsBuilder.UseSqlServer(@"Server=mssql07.turhost.com;Initial Catalog=CarpetWash;User=Admin; Password=5tX$$4D!;");
-                //optionsBuilder.UseSqlServer(@"Server=localhost\SQLEXPRESS;Database=CarpetWash;Trusted_Connection=True;");
-            }
-        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -46,6 +37,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
             BuildBannerModel(modelBuilder);
 
             BuildContentModel(modelBuilder);
+
+            ConfigureDateTimeColumns(modelBuilder);
         }
 
         #region utils
@@ -62,11 +55,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                 entity.Property(e => e.Image)
                       .HasMaxLength(255);
 
-                entity.Property(e => e.CreatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
 
                 entity.HasOne(e => e.User)
                      .WithMany(e => e.Categories)
@@ -94,11 +85,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                       .HasMaxLength(500)
                       .HasColumnType("text");
 
-                entity.Property(e => e.CreatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                    .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
 
                 entity.HasOne(e => e.Content)
                      .WithMany(e => e.Comments)
@@ -140,11 +129,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                       .HasMaxLength(512)
                       .HasColumnType("text");
 
-                entity.Property(e => e.CreatedAt)
-                      .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                      .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
 
                 entity.HasOne(e => e.User)
                       .WithMany(e => e.Contents)
@@ -174,11 +161,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                       .HasMaxLength(32)
                       .HasColumnType("text");
 
-                entity.Property(e => e.CreatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                    .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
 
                 entity.HasOne(e => e.Content)
                       .WithMany(e => e.Tags)
@@ -206,11 +191,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                       .HasMaxLength(300)
                       .HasColumnType("text");
 
-                entity.Property(e => e.CreatedAt)
-                                     .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                                      .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
             });
         }
         private void BuildBannerModel(ModelBuilder modelBuilder)
@@ -232,11 +215,9 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                 entity.Property(e => e.BtnTitle)
                       .HasMaxLength(64);
 
-                entity.Property(e => e.CreatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.CreatedAt);
 
-                entity.Property(e => e.UpdatedAt)
-                     .HasColumnType("datetime2");
+                entity.Property(e => e.UpdatedAt);
 
                 entity.HasOne(d => d.User)
                      .WithMany(p => p.Banners)
@@ -244,6 +225,19 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
                      .OnDelete(DeleteBehavior.ClientSetNull)
                      .HasConstraintName("FK_Banners_User");
             });
+        }
+        private void ConfigureDateTimeColumns(ModelBuilder modelBuilder)
+        {
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetProperties())
+                {
+                    if (property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?))
+                    {
+                        property.SetColumnType("timestamp without time zone");
+                    }
+                }
+            }
         }
         #endregion
     }

@@ -9,5 +9,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
 {
    public class EfTagDal : EfEntityRepositoryBase<Tag, CarpetWashContext>, ITagDal
     {
+        public EfTagDal(CarpetWashContext context) : base(context)
+        {
+        }
     }
 }

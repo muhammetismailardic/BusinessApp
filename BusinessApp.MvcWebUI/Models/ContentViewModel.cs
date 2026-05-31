@@ -1,7 +1,6 @@
 ﻿using BusinessApp.CarpetWash.Entities.Concrete;
 using BusinessApp.CarpetWash.Entities.Concrete.Enums;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -32,7 +31,8 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Models
         [Display(Name = "Profile Picture")]
         public IFormFile ProfileImage { get; set; }
         public string CurrentImage { get; set; }
-        public SelectList CategoryList { get; set; }
+        public string CategoryName { get; set; }
+        public string DisplayTypeName { get; set; }
         public DateTime CreatedAt { get; set; }
         public string Tags { get; set; }
 

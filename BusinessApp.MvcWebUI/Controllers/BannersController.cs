@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrator")]
     public class BannersController : Controller
     {
         private readonly IBannerService _bannerService;
@@ -42,23 +42,21 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         }
 
         //// GET: Banners/Details/5
-        //public async Task<IActionResult> Details(int? id)
-        //{
-        //    if (id == null)
-        //    {
-        //        return NotFound();
-        //    }
+        public async Task<IActionResult> Details(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
 
-        //    var banner = await _context.Banners
-        //        .Include(b => b.User)
-        //        .FirstOrDefaultAsync(m => m.Id == id);
-        //    if (banner == null)
-        //    {
-        //        return NotFound();
-        //    }
+            var banner = await _bannerService.FindBannerByIdAsync(id);
+            if (banner == null)
+            {
+                return NotFound();
+            }
 
-        //    return View(banner);
-        //}
+            return View(banner);
+        }
 
         //// GET: Banners/Create
         public async Task<IActionResult> Create()
@@ -114,6 +112,10 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 
             var contents = await _contentService.GetAllContentsAsync(ContentType.All);
             var banner = await _bannerService.FindBannerByIdAsync(id);
+            if (banner == null)
+            {
+                return NotFound();
+            }
 
             var bannerViewModel = new BannerViewModel()
             {
@@ -129,10 +131,6 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                 ContentList = new SelectList(contents, "Id", "Title")
             };
 
-            if (banner == null)
-            {
-                return NotFound();
-            }
             return View(bannerViewModel);
         }
 
@@ -168,9 +166,11 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 
                     if (bannerViewModel.ProfileImage != null)
                     {
-                        //Old Image Delete operation goes here
-                        var directory = fileExtentions._rootImageDirectory + "/banner/" + banner.Image;
-                        fileExtentions.DeleteFile(directory);
+                        if (!string.IsNullOrWhiteSpace(banner.Image))
+                        {
+                            var directory = fileExtentions._rootImageDirectory + "/banner/" + banner.Image;
+                            fileExtentions.DeleteFile(directory);
+                        }
 
                         //Adding newly added image to directory.
                         uniqueFileName = fileExtentions.UploadedFile(bannerViewModel.ProfileImage, "banner");
@@ -217,9 +217,16 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var banner = await _bannerService.FindBannerByIdAsync(id);
-            //Old Image Delete operation goes here
-            var directory = fileExtentions._rootImageDirectory + "/banner/" + banner.Image;
-            fileExtentions.DeleteFile(directory);
+            if (banner == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.IsNullOrWhiteSpace(banner.Image))
+            {
+                var directory = fileExtentions._rootImageDirectory + "/banner/" + banner.Image;
+                fileExtentions.DeleteFile(directory);
+            }
 
             await _bannerService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework;
 using BusinessApp.CarpetWash.Entities.Concrete;
@@ -25,16 +24,18 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         private readonly IContentService _contentService;
         private readonly ICategoryService _categoryService;
         private readonly ITagService _tagService;
+        private readonly ICommentService _commentService;
         private readonly UserManager<User> _userManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private FileExtentions _fileExtentions;
 
-        public ContentsController(IContentService contentService, ICategoryService categoryService, UserManager<User> userManager, IWebHostEnvironment webHostEnvironment, ITagService tagService)
+        public ContentsController(IContentService contentService, ICategoryService categoryService, UserManager<User> userManager, IWebHostEnvironment webHostEnvironment, ITagService tagService, ICommentService commentService)
         {
             _contentService = contentService;
             _categoryService = categoryService;
             _userManager = userManager;
             _tagService = tagService;
+            _commentService = commentService;
             _webHostEnvironment = webHostEnvironment;
             _fileExtentions = new FileExtentions(_webHostEnvironment);
         }
@@ -43,6 +44,11 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         [Route("/Content/Index/")]
         public async Task<IActionResult> Index(ContentType type, bool IsFrontSideIndex = true, int page = 1)
         {
+            if (!IsFrontSideIndex && !User.IsInRole("Administrator"))
+            {
+                return Forbid();
+            }
+
             ICollection<Content> contents;
             ViewBag.IndexName = "";
             switch (type)
@@ -107,22 +113,28 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 
                 return View("FrontSide/Details", content);
             }
+
+            if (!User.IsInRole("Administrator"))
+            {
+                return Forbid();
+            }
+
             return View(content);
         }
 
         // GET: Contents/Create
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create(ContentType type)
         {
-            var categories = await _categoryService.GetAllCategoriesAsync();
             var user = await _userManager.GetUserAsync(HttpContext.User);
 
             var createContent = new ContentViewModel()
             {
-                CategoryList = new SelectList(categories, "Id", "Name"),
                 UserId = user.Id,
-                Type = type
+                Type = NormalizeManagedContentType(type)
             };
+
+            await ApplyMappedCategoryAsync(createContent);
 
             return View(createContent);
         }
@@ -130,10 +142,12 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         //POST: Contents/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create([Bind("Id,UserId,CategoryId,Title,Slug,Excerpt,Text,ProfileImage,IsActive,Type")] ContentViewModel contentViewModel, string tags)
         {
             string[] tagsarray;
+            await ApplyMappedCategoryAsync(contentViewModel);
+
             if (ModelState.IsValid)
             {
                 string uniqueFileName = _fileExtentions.UploadedFile(contentViewModel.ProfileImage, "content");
@@ -170,17 +184,14 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                         await _tagService.CreateAsync(tag);
                     }
                 }
-                return RedirectToAction("Index", "Contents", new { type = content.Type });
+                return RedirectToAction("Index", "Contents", new { type = content.Type, IsFrontSideIndex = false });
             }
-
-            var categories = await _categoryService.GetAllCategoriesAsync();
-            contentViewModel.CategoryList = new SelectList(categories, "Id", "Name");
 
             return View(contentViewModel);
         }
 
         //// GET: Contents/Edit/5
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             // TODO: This code can be more simplified by eliminating Categories Feature..
@@ -190,16 +201,19 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                 return NotFound();
             }
 
-            var categories = await _categoryService.GetAllCategoriesAsync();
             var user = await _userManager.GetUserAsync(HttpContext.User);
             var content = await _contentService.FindContentByIdAsync(id);
+            if (content == null)
+            {
+                return NotFound();
+            }
+
             string tagsAsString = string.Join(",", content.Tags.Select(x => x.Name).ToList());
 
             var updateContent = new ContentViewModel()
             {
-                CategoryList = new SelectList(categories, "Id", "Name"),
                 UserId = user.Id,
-                Type = content.Type,
+                Type = NormalizeManagedContentType(content.Type),
                 CategoryId = content.CategoryId,
                 CurrentImage = content.Image,
                 Excerpt = content.Excerpt,
@@ -212,17 +226,15 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                 Tags = tagsAsString
             };
 
-            if (content == null)
-            {
-                return NotFound();
-            }
+            await ApplyMappedCategoryAsync(updateContent);
+
             return View(updateContent);
         }
 
         //// POST: Contents/Edit/5
         //// To protect from overposting attacks, enable the specific properties you want to bind to, for 
         //// more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,UserId,CategoryId,Title,Slug,Excerpt,Text,ProfileImage,IsActive,Type,CurrentImage,CreatedAt")] ContentViewModel contentViewModel, string tags)
@@ -231,6 +243,19 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             {
                 return NotFound();
             }
+
+            var existingContent = await _contentService.FindContentByIdAsync(id);
+            if (existingContent == null)
+            {
+                return NotFound();
+            }
+
+            contentViewModel.Type = NormalizeManagedContentType(existingContent.Type);
+            contentViewModel.UserId = existingContent.UserId;
+            contentViewModel.CurrentImage = existingContent.Image;
+            contentViewModel.CreatedAt = existingContent.CreatedAt;
+            await ApplyMappedCategoryAsync(contentViewModel);
+
             if (ModelState.IsValid)
             {
                 string uniqueFileName;
@@ -293,13 +318,13 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                         throw;
                     }
                 }
-                return RedirectToAction(nameof(Index), new { type = content.Type });
+                return RedirectToAction(nameof(Index), new { type = content.Type, IsFrontSideIndex = false });
             }
             return View(contentViewModel);
         }
 
         //// GET: Contents/Delete/5
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -319,10 +344,15 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         //// POST: Contents/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var content = (await _contentService.FindContentByIdAsync(id));
+            if (content == null)
+            {
+                return NotFound();
+            }
+
             if (content.Image != null)
             {
                 //Old Image Delete operation goes here
@@ -331,12 +361,70 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             }
 
             await _tagService.DeleteByContentId(id);
+            foreach (var comment in await _commentService.GetAllCommentsByContentIdAsync(id))
+            {
+                await _commentService.DeleteAsync(comment.Id);
+            }
             await _contentService.DeleteAsync(id);
-            return RedirectToAction(nameof(Index), new { type = content.Type });
+            return RedirectToAction(nameof(Index), new { type = content.Type, IsFrontSideIndex = false });
         }
         private async Task<bool> ContentExists(int id)
         {
             return await _contentService.Exist(id);
+        }
+
+        private async Task<bool> ApplyMappedCategoryAsync(ContentViewModel contentViewModel)
+        {
+            contentViewModel.Type = NormalizeManagedContentType(contentViewModel.Type);
+            contentViewModel.DisplayTypeName = GetContentTypeDisplayName(contentViewModel.Type);
+
+            var expectedCategoryName = GetMappedCategoryName(contentViewModel.Type);
+            contentViewModel.CategoryName = expectedCategoryName;
+
+            var categories = await _categoryService.GetAllCategoriesAsync();
+            var expectedCategory = categories.FirstOrDefault(category =>
+                string.Equals(category.Name, expectedCategoryName, StringComparison.OrdinalIgnoreCase));
+
+            if (expectedCategory == null)
+            {
+                ModelState.AddModelError(nameof(ContentViewModel.CategoryId), $"The required category '{expectedCategoryName}' does not exist.");
+                return false;
+            }
+
+            contentViewModel.CategoryId = expectedCategory.Id;
+            contentViewModel.CategoryName = expectedCategory.Name;
+            return true;
+        }
+
+        private static ContentType NormalizeManagedContentType(ContentType type)
+        {
+            return type switch
+            {
+                ContentType.Service => ContentType.Service,
+                ContentType.ServiceRegion => ContentType.ServiceRegion,
+                ContentType.Post => ContentType.Post,
+                _ => ContentType.Post
+            };
+        }
+
+        private static string GetMappedCategoryName(ContentType type)
+        {
+            return NormalizeManagedContentType(type) switch
+            {
+                ContentType.Service => "Hizmetlerimiz",
+                ContentType.ServiceRegion => "Hizmet Bölgeleri",
+                _ => "Posts"
+            };
+        }
+
+        private static string GetContentTypeDisplayName(ContentType type)
+        {
+            return NormalizeManagedContentType(type) switch
+            {
+                ContentType.Service => "Service",
+                ContentType.ServiceRegion => "Region",
+                _ => "Post"
+            };
         }
 
         #region Tools

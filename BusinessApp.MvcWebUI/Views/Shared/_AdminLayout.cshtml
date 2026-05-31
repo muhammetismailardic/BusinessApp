@@ -1,478 +1,156 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @using BusinessApp.CarpetWash.Entities.Concrete.Enums
-<html>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentTypeValue = ViewData["AdminContentType"]?.ToString() ?? Context.Request.Query["type"].ToString();
+    var primaryLabel = "New Post";
+    var primaryController = "Contents";
+    var primaryAction = "Create";
+    ContentType primaryContentType = ContentType.Post;
+    var needsContentType = true;
+    var showFeatureMenu = false;
+
+    if (currentController == "Contents")
+    {
+        if (Enum.TryParse<ContentType>(currentTypeValue, out var currentContentType))
+        {
+            primaryContentType = currentContentType;
+        }
+
+        primaryLabel = primaryContentType switch
+        {
+            ContentType.Service => "New Service",
+            ContentType.ServiceRegion => "New Region",
+            _ => "New Post"
+        };
+    }
+    else if (currentController == "Banners")
+    {
+        primaryLabel = "New Banner";
+        primaryController = "Banners";
+        needsContentType = false;
+    }
+    else if (currentController == "Category")
+    {
+        primaryLabel = "New Category";
+        primaryController = "Category";
+        needsContentType = false;
+    }
+    else if (currentController == "Tags")
+    {
+        primaryLabel = "New Tag";
+        primaryController = "Tags";
+        needsContentType = false;
+    }
+    else if (currentController == "Feature")
+    {
+        showFeatureMenu = true;
+    }
+}
+<html lang="tr">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pak Halı Yıkama &dash; @ViewData["Title"]</title>
-    @*<title>@ViewBag.Title</title>*@
-
-    <!-- Fonts -->
-    <link href="http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800,400italic%7cMontserrat:400,700" rel="stylesheet" type="text/css">
-    <!-- Icons -->
-    <link href="~/css/typicons.min.css" rel="stylesheet">
-    <link href="~/css/font-awesome.min.css" rel="stylesheet" />
-    <!-- iCheck - Custom radio/check input -->
-    <link href="~/css/icheck/minimal.css" rel="stylesheet">
-    <!-- Bootstrap -->
-    <link href="~/css/bootstrap.min.css" rel="stylesheet">
-    <!-- All plugins -->
-    <link href="~/css/plugins.min.css" rel="stylesheet">
-    <!-- Template -->
-    <link href="~/css/main.min.css" rel="stylesheet">
-    <!-- Tag Inputs -->
+    <title>Gürpak Admin - @ViewData["Title"]</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/v/bs5/dt-2.3.5/datatables.min.css" rel="stylesheet">
     <link href="~/css/tag-inputs/tagsinput.css" rel="stylesheet" />
-
-    <!-- Bootsrap Data Table integration input -->
-    <link href="https://cdn.datatables.net/1.10.21/css/dataTables.bootstrap4.min.css" rel="stylesheet">
-
-    <!--[if lt IE 9]>
-              <script src="js/plugins/shiv.min.js"></script>
-              <script src="js/plugins/respond.min.js"></script>
-              <script src="js/plugins/excanvas.min.js"></script>
-            <![endif]-->
-
+    <link href="~/css/admin-modern.css" rel="stylesheet" asp-append-version="true">
 </head>
-<body>
-    <!-- Page container -->
-    <div class="page-container">
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-controller="Admin" asp-action="Index">
+                <span class="admin-brand-mark">G</span>
+                <span>Gürpak Admin</span>
+            </a>
 
-        <!-- Sidebar -->
-        <aside id="sidebar">
+            <nav class="admin-nav">
+                <div class="admin-nav-section">Navigation</div>
+                <a asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a>
 
-            <!-- Sidebar header -->
-            <header class="sidebar-header">
-                <h1><img src="img/logo.png" alt="Saltkin"></h1>
-                <a href="#" id="make-compact"><span class="typcn typcn-th-menu"></span></a>
-                <a href="#" id="hide-menu"><span class="fa fa-caret-square-o-left"></span></a>
-            </header>
-            <!-- /Sidebar header -->
+                <div class="admin-nav-section">Content</div>
+                <a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Post" asp-route-IsFrontSideIndex="@false"><i class="bi bi-file-text"></i> All Posts</a>
+                <a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Service" asp-route-IsFrontSideIndex="@false"><i class="bi bi-stars"></i> Services</a>
+                <a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.ServiceRegion" asp-route-IsFrontSideIndex="@false"><i class="bi bi-geo-alt"></i> Service Regions</a>
 
-            <!-- Sidebar group -->
-            <ul class="sidebar-group">
-                <li class="sidebar-group-header">NAVIGATION</li>
-                <li>
-                    <a href="#"><i class="typcn typcn-home"></i> <span>Dashboard</span></a>
-                    <div class="sidebar-link-addon"><span class="badge bg-green">NEW</span></div>
-                </li>
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-tabs-outline"></i> <span>Posts</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Post" asp-route-IsFrontSideIndex="@false">All Posts</a></li>
-                        <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Post">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-tabs-outline"></i> <span>Services</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Service" asp-route-IsFrontSideIndex="@false">All Services</a></li>
-                        <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.Service">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
+                <div class="admin-nav-section">Manage</div>
+                <a asp-controller="Category" asp-action="Index"><i class="bi bi-folder2-open"></i> Categories</a>
+                <a asp-controller="Tags" asp-action="Index"><i class="bi bi-tags"></i> Tags</a>
+                <a asp-controller="Banners" asp-action="Index"><i class="bi bi-images"></i> Banners</a>
+                <a asp-controller="Feature" asp-action="Index"><i class="bi bi-grid-1x2"></i> Features</a>
 
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-tabs-outline"></i> <span>Service Regions</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.ServiceRegion" asp-route-IsFrontSideIndex="@false">All Regions</a></li>
-                        <li><a asp-controller="Contents" asp-action="Create" asp-route-type="@ContentType.ServiceRegion">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-compass"></i> <span>Categories</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Category" asp-action="Index">All Categories</a></li>
-                        <li><a asp-controller="Category" asp-action="Create">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-clipboard"></i> <span>Tags</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Tags" asp-action="Index">All Tags</a></li>
-                        <li><a asp-controller="Tags" asp-action="Create">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-document-text"></i> <span>Banners</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Banners" asp-action="Index">All Banners</a></li>
-                        <li><a asp-controller="Banners" asp-action="Create">Add New</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-                <li class="has-submenu">
-                    <a href="#"><i class="typcn typcn-document-text"></i> <span>Features</span></a>
-                    <div class="sidebar-link-addon"><i class="typcn typcn-plus"></i></div>
-                    <!-- Sidebar submenu -->
-                    <ul class="sidebar-submenu">
-                        <li><a asp-controller="Feature" asp-action="Index">All Features</a></li>
-                        <li><a asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.HomeFeature">Add Home Feature</a></li>
-                        <li><a asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.AboutFeature">Add About Feature</a></li>
-                        <li><a asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.ContactFeature">Add Contact Feature</a></li>
-                        <li><a asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.HomeFeatureExcerpt">Add Home Excerpt</a></li>
-                    </ul>
-                    <!-- /Sidebar submenu -->
-                </li>
-                <li>
-                    <a href="email.html"><i class="typcn typcn-mail"></i> <span>Emails</span></a>
-                    <div class="sidebar-link-addon"><span class="badge">12</span></div>
-                </li>
-                <li><a asp-controller="Home" asp-action="Index"><i class="typcn typcn-arrow-forward"></i> <span>Go to Home Page</span></a></li>
-            </ul>
-            <!-- /Sidebar group -->
-
-            <!-- Sidebar group -->
-            <ul class="sidebar-group">
-                <li class="sidebar-group-header">MOST VIEWED POSTS</li>
-                <li><a href="#"><i class="typcn typcn-starburst text-red"></i> <span>Web design</span></a></li>
-                <li><a href="#"><i class="typcn typcn-starburst text-blue"></i> <span>Technology</span></a></li>
-                <li><a href="#"><i class="typcn typcn-starburst text-green"></i> <span>Gadgets</span></a></li>
-            </ul>
-            <!-- /Sidebar group -->
-
-        </aside>
-        <!-- /Sidebar -->
-        <!-- Content -->
-        <div id="content">
-            <!-- Header -->
-            <nav class="header-site">
-                <div class="container-fluid">
-
-                    <!-- Page title and breadcrumb navigation -->
-                    <div class="page-title">
-                        <h4><a href="#" id="toggle-menu"><i class="typcn typcn-th-menu"></i></a> <span>WELCOME!!</span></h4>
-                        <nav>
-                            <a href="#">DASHBOARD</a>
-                            <span class="typcn typcn-chevron-right"></span>
-                            <a href="#">@ViewData["Title"]</a>
-                        </nav>
-                    </div>
-                    <!-- /Page title and breadcrumb navigation -->
-
-                    <!-- Header navigation / icons -->
-                    <ul class="header-nav navbar-right">
-
-                        <!-- Messages -->
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="typcn typcn-messages"></span></a>
-                            <span class="badge">3</span>
-                            <div class="dropdown-menu panel panel-messages dropdown-arrow pull-right">
-                                <div class="panel-heading">MESSAGES <span class="badge pull-right bg-orange">NEW</span></div>
-                                <div class="panel-body scrollbox">
-                                    <ul class="chat">
-                                        <li class="left clearfix">
-                                            <a href="#">
-                                                <span class="chat-img pull-left">
-                                                    <img src="placeholders/user1.jpg" alt="User Avatar" class="img-circle">
-                                                </span>
-                                                <div class="chat-body clearfix">
-                                                    <div class="header">
-                                                        <strong class="primary-font">Jon Bateman</strong>
-                                                        <small class="pull-right text-muted">
-                                                            <span class="glyphicon glyphicon-time"></span>12 mins ago
-                                                        </small>
-                                                    </div>
-                                                    <p>
-                                                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur bibend...
-                                                    </p>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li class="left clearfix">
-                                            <a href="#">
-                                                <span class="chat-img pull-left">
-                                                    <img src="placeholders/user2.jpg" alt="User Avatar" class="img-circle">
-                                                </span>
-                                                <div class="chat-body clearfix">
-                                                    <div class="header">
-                                                        <strong class="primary-font">Sam Smalls</strong>
-                                                        <small class="pull-right text-muted">
-                                                            <span class="glyphicon glyphicon-time"></span>12 mins ago
-                                                        </small>
-                                                    </div>
-                                                    <p>
-                                                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur bibend...
-                                                    </p>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li class="left clearfix">
-                                            <a href="#">
-                                                <span class="chat-img pull-left">
-                                                    <img src="placeholders/user1.jpg" alt="User Avatar" class="img-circle">
-                                                </span>
-                                                <div class="chat-body clearfix">
-                                                    <div class="header">
-                                                        <strong class="primary-font">The Flash</strong>
-                                                        <small class="pull-right text-muted">
-                                                            <span class="glyphicon glyphicon-time"></span>12 mins ago
-                                                        </small>
-                                                    </div>
-                                                    <p>
-                                                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur bibend...
-                                                    </p>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li class="left clearfix">
-                                            <a href="#">
-                                                <span class="chat-img pull-left">
-                                                    <img src="placeholders/user2.jpg" alt="User Avatar" class="img-circle">
-                                                </span>
-                                                <div class="chat-body clearfix">
-                                                    <div class="header">
-                                                        <strong class="primary-font">Bruce Nolan</strong>
-                                                        <small class="pull-right text-muted">
-                                                            <span class="glyphicon glyphicon-time"></span>12 mins ago
-                                                        </small>
-                                                    </div>
-                                                    <p>
-                                                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur bibend...
-                                                    </p>
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <footer class="panel-footer text-center">
-                                    <a href="#">View all messages</a>
-                                </footer>
-                            </div>
-                        </li>
-                        <!-- /Messages -->
-
-                        <!-- Notifications -->
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="typcn typcn-bell"></span></a>
-                            <div class="dropdown-menu panel panel-notifications dropdown-arrow pull-right">
-                                <div class="panel-heading">NOTIFICATIONS</div>
-                                <div class="panel-body scrollbox">
-                                    <ul>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-heart bg-red"></i>
-                                                        New likes
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">22</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-user bg-blue"></i>
-                                                        New users
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">6</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-image bg-green"></i>
-                                                        New pictures
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">125</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-heart bg-orange"></i>
-                                                        New likes
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">22</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-user bg-purple"></i>
-                                                        New users
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">6</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <div class="clearfix">
-                                                    <span class="pull-left">
-                                                        <i class="typcn typcn-image bg-yellow"></i>
-                                                        New pictures
-                                                    </span>
-                                                    <span class="badge badge-gray pull-right">125</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </li>
-                        <!-- /Notifications -->
-
-                        <!-- Profile -->
-                        <li class="dropdown">
-                            <a href="#" class="dropdown-toggle" data-toggle="dropdown"><img src="placeholders/avatar.jpg" alt="User avatar"></a>
-                            <ul class="dropdown-menu dropdown-arrow pull-right">
-                                <li><a href="#"><span class="typcn typcn-edit"></span> Edit profile</a></li>
-                                <li><a href="#"><span class="typcn typcn-cog"></span> Settings</a></li>
-                                <li><a href="#"><span class="typcn typcn-contacts"></span> Contacts</a></li>
-                                <li class="divider"></li>
-                                <li><a href="#"><span class="typcn typcn-power"></span> Sign out</a></li>
-                            </ul>
-                        </li>
-                        <!-- /Profile -->
-
-                    </ul>
-                    <!-- /Header navigation / icons -->
-
-                </div>
+                <div class="admin-nav-section">Shortcuts</div>
+                <a asp-controller="Home" asp-action="Index"><i class="bi bi-arrow-left-circle"></i> Go to Home Page</a>
             </nav>
-            <!-- /Header -->
+        </aside>
 
-            <!-- Content start -->
-            <div class="container-fluid">
-
-                <!-- Statistics panels -->
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="panel panel-stat">
-                            <div class="panel-body">
-                                <div class="clearfix">
-                                    <div class="stat-icon bg-dark pull-left"><i class="typcn typcn-user"></i></div>
-                                    <div class="stat-info pull-left"><h4><small>Services</small><br>46342</h4></div>
-                                    <span class="typcn typcn-arrow-up pull-right text-green"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="panel panel-stat panel-alt bg-purple">
-                            <div class="panel-body">
-                                <div class="clearfix">
-                                    <div class="stat-icon bg-shade pull-left"><i class="typcn typcn-gift"></i></div>
-                                    <div class="stat-info pull-left"><h4><small>Service Regions</small><br>1000</h4></div>
-                                    <span class="typcn typcn-plus pull-right"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="panel panel-stat">
-                            <div class="panel-body">
-                                <div class="clearfix">
-                                    <div class="stat-icon bg-red pull-left"><i class="typcn typcn-clipboard"></i></div>
-                                    <div class="stat-info pull-left"><h4><small>Blog Posts</small><br>43</h4></div>
-                                    <span class="typcn typcn-arrow-down pull-right text-red"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="panel panel-stat">
-                            <div class="panel-body">
-                                <div class="clearfix">
-                                    <div class="stat-icon bg-green pull-left"><i class="typcn typcn-chart-bar"></i></div>
-                                    <div class="stat-info pull-left"><h4><small>Comments</small><br>$10.500</h4></div>
-                                    <span class="typcn typcn-arrow-up pull-right text-green"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="admin-content">
+            <header class="admin-topbar">
+                <div class="admin-page-title">
+                    <h1>@(ViewData["Title"] ?? "Dashboard")</h1>
+                    <span>Content operations and site management</span>
                 </div>
-                <!-- /Statistics panels -->
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index"><i class="bi bi-box-arrow-up-right"></i> View Site</a>
+                    @if (showFeatureMenu)
+                    {
+                        <div class="dropdown">
+                            <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-plus-lg"></i> New Feature
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.HomeFeature">Home Feature</a></li>
+                                <li><a class="dropdown-item" asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.AboutFeature">About Feature</a></li>
+                                <li><a class="dropdown-item" asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.ContactFeature">Contact Feature</a></li>
+                                <li><a class="dropdown-item" asp-controller="Feature" asp-action="Create" asp-route-type="@ContentType.HomeFeatureExcerpt">Home Excerpt</a></li>
+                            </ul>
+                        </div>
+                    }
+                    else if (needsContentType)
+                    {
+                        <a class="btn btn-primary btn-sm" asp-controller="@primaryController" asp-action="@primaryAction" asp-route-type="@primaryContentType"><i class="bi bi-plus-lg"></i> @primaryLabel</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-sm" asp-controller="@primaryController" asp-action="@primaryAction"><i class="bi bi-plus-lg"></i> @primaryLabel</a>
+                    }
+                </div>
+            </header>
 
-                <div class="row">
+            <main class="admin-main">
+                <div class="admin-page-body">
                     @RenderBody()
                 </div>
-            </div>
+            </main>
         </div>
-        <!-- /Content -->
     </div>
 
-    <!-- PLUGINS -->
-    <script src="~/js/plugins/jquery.min.js"></script>
-    <script src="~/js/plugins/modernizr.min.js"></script>
-    <!-- Bootstrap core -->
-    <script src="~/js/plugins/bootstrap.min.js"></script>
-    <!-- Custom scrollbar -->
-    <script src="~/js/plugins/enscroll.min.js"></script>
-    <!-- Knob / Donut charts -->
-    <script src="~/js/plugins/knob.min.js"></script>
-    <!-- Dynamic tables -->
-    <script src="~/js/plugins/footable.min.js"></script>
-    <!-- WYSIWYG -->
-    <script src="~/js/plugins/summernote.min.js"></script>
-    <!-- Responsive multimenu -->
-    <script src="~/js/plugins/multimenu.min.js"></script>
-    <!-- Custom checkboxes and radio input -->
-    <script src="~/js/plugins/icheck.min.js"></script>
-    <!-- Rickshaw graphs & charts -->
-    <script src="~/js/plugins/sparkline.min.js"></script>
-    <script src="~/js/plugins/rickshaw/d3.v3.js"></script>
-    <script src="~/js/plugins/rickshaw/rickshaw.min.js"></script>
-    <!-- Flot -->
-    <script src="~/js/plugins/flot.min.js"></script>
-    <!-- Calendar -->
-    <script src="~/js/plugins/calendar/underscore.min.js"></script>
-    <script src="~/js/plugins/calendar/calendar.min.js"></script>
-    <!-- Masked input -->
-    <script src="~/js/plugins/maskedinput.min.js"></script>
-    <!-- Date and time picker -->
-    <script src="~/js/plugins/datepicker/moment.min.js"></script>
-    <script src="~/js/plugins/datepicker/datetimepicker.min.js"></script>
-    <!-- Page specific -->
-    <script src="~/js/page-form-elements.js"></script>
-    <!-- Site -->
-    <script src="~/js/main.js"></script>
-
-    <!-- Tag inputs -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/v/bs5/dt-2.3.5/datatables.min.js"></script>
     <script src="~/js/tag-inputs/tagsinput.js"></script>
-
-    <!-- ckeditor -->
     <script src="~/ckeditor/ckeditor.js"></script>
-
     <script>
-        CKEDITOR.replace('TextArea');
-    </script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.CKEDITOR && document.getElementById('TextArea')) {
+                CKEDITOR.replace('TextArea');
+            }
 
-    <!-- Bootsrap Data Table integration input -->
-    <script type="text/javascript" src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/1.10.21/js/dataTables.bootstrap4.min.js"></script>
-
-    <script>
-        $(document).ready(function () {
-            $('#index-table').DataTable();
+            if (window.jQuery && $.fn.DataTable) {
+                $('.admin-data-table, #index-table').each(function () {
+                    if (!$.fn.DataTable.isDataTable(this)) {
+                        $(this).DataTable({
+                            pageLength: 10,
+                            autoWidth: false
+                        });
+                    }
+                });
+            }
         });
     </script>
-
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

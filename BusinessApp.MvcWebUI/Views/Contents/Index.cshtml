@@ -8,21 +8,13 @@
 <!-- Responsive table -->
 <div class="col-md-12">
     <div class="panel panel-default">
-        @{
-            var getType = Model.Select(x => x.Type).FirstOrDefault();
-
-            if (getType != 0)
-            {
-                <header class="panel-heading"><a asp-action="Create" asp-route-type="@getType">Create New</a></header>
-            }
-        }
         <div class="panel-body">
-            <table id="index-table" class="display" style="width:100%">
+            <table id="index-table" class="table table-striped admin-data-table" style="width:100%">
                 <thead>
                     <tr>
                         <th data-hide="phone,tablet">Image</th>
-                        <th data-toggle="true">Title</th>
-                        <th data-toggle="true">UserName</th>
+                        <th>Title</th>
+                        <th>UserName</th>
                         <th data-hide="phone,tablet">Visit Count</th>
                         <th data-hide="phone,tablet">Created By</th>
                         <th data-hide="phone,tablet">Updated At</th>
@@ -36,7 +28,7 @@
                     {
                         <tr>
                             <td>
-                                <img src="~/images/content/@item.Image" class="img-fluid img-thumbnail" alt="Sheep" height="150" width="150" asp-append-version="true">
+                                <img src="~/images/content/@item.Image" class="admin-thumb" alt="@item.Title" asp-append-version="true">
                             </td>
                             <td>
                                 @Html.DisplayFor(modelItem => item.Title)
@@ -54,14 +46,16 @@
                                 @Html.DisplayFor(modelItem => item.UpdatedAt)
                             </td>
                             <td>
-                                @Html.DisplayFor(modelItem => item.IsActive)
+                                <span class="admin-status @(item.IsActive ? "is-active" : "is-passive")">@(item.IsActive ? "Active" : "Passive")</span>
                             </td>
                             <td>
-                                <a asp-action="Edit" asp-route-id="@item.Id" asp-route-IsFrontSideDetails="False">Edit</a> |
-                                <a asp-action="Details" asp-route-id="@item.Id" asp-route-IsFrontSideDetails="True">Details</a> |
-                                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                <div class="admin-actions">
+                                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" asp-route-IsFrontSideDetails="@false">Details</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                </div>
                             </td>
-                            <td data-value="3"><span class="label label-warning">Suspended</span></td>
+                            <td data-value="@item.Type">@item.Type</td>
                         </tr>
                     }
                 </tbody>

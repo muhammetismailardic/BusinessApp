@@ -1,4 +1,89 @@
-﻿@{
-    ViewData["Title"] = "Index";
+@model BusinessApp.CarpetWash.MvcWebUI.Models.AdminDashboardViewModel
+@using BusinessApp.CarpetWash.Entities.Concrete.Enums
+
+@{
+    ViewData["Title"] = "Dashboard";
     Layout = "_AdminLayout";
 }
+
+<section class="admin-stats" aria-label="Dashboard summary">
+    <div class="admin-stat">
+        <i class="bi bi-stars"></i>
+        <small>Services</small>
+        <strong>@Model.ServiceCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-geo-alt"></i>
+        <small>Service Regions</small>
+        <strong>@Model.ServiceRegionCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-file-text"></i>
+        <small>Blog Posts</small>
+        <strong>@Model.PostCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-chat-dots"></i>
+        <small>Comments</small>
+        <strong>@Model.CommentCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-images"></i>
+        <small>Banners</small>
+        <strong>@Model.BannerCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-folder2-open"></i>
+        <small>Categories</small>
+        <strong>@Model.CategoryCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-tags"></i>
+        <small>Tags</small>
+        <strong>@Model.TagCount</strong>
+    </div>
+    <div class="admin-stat">
+        <i class="bi bi-grid-1x2"></i>
+        <small>Features</small>
+        <strong>@Model.FeatureCount</strong>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="panel">
+            <header class="panel-heading">Recent Content</header>
+            <div class="admin-list">
+                @foreach (var item in Model.RecentContents)
+                {
+                    <a class="admin-list-item" asp-controller="Contents" asp-action="Details" asp-route-id="@item.Id" asp-route-IsFrontSideDetails="@false">
+                        <img src="~/images/content/@item.Image" alt="@item.Title">
+                        <span>
+                            <strong>@item.Title</strong>
+                            <small>@item.Type · @item.UpdatedAt.ToString("dd.MM.yyyy")</small>
+                        </span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel">
+            <header class="panel-heading">Active Banners</header>
+            <div class="admin-list">
+                @foreach (var item in Model.ActiveBanners)
+                {
+                    <a class="admin-list-item" asp-controller="Banners" asp-action="Edit" asp-route-id="@item.Id">
+                        <img src="~/images/banner/@item.Image" alt="@item.Title">
+                        <span>
+                            <strong>@item.Title</strong>
+                            <small>@item.UpdatedAt?.ToString("dd.MM.yyyy")</small>
+                        </span>
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+            </div>
+        </section>
+    </div>
+</div>

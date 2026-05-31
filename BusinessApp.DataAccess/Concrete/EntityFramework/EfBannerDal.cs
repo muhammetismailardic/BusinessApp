@@ -9,5 +9,8 @@ namespace BusinessApp.CarpetWash.DataAccess.Concrete.EntityFramework
 {
     public class EfBannerDal : EfEntityRepositoryBase<Banner,CarpetWashContext>, IBannerDal
     {
+        public EfBannerDal(CarpetWashContext context) : base(context)
+        {
+        }
     }
 }
