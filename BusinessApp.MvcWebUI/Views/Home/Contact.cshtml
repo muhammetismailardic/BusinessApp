@@ -1,72 +1,95 @@
 @model BusinessApp.CarpetWash.Entities.Concrete.Feature
-
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
 @{
-    string[] featureDetails = SplitFeatureValue(Model?.FeatureDetails);
-    var mapUrl = BuildMapUrl(Model?.Location);
-    var locationText = GetFeatureValue(featureDetails, 0, "İstanbul");
-    var email = GetFeatureValue(featureDetails, 1, "info@temizpakhaliyikama.com");
-    var phone = GetFeatureValue(featureDetails, 2, "+90 530 223 5241");
+    var site = SiteOptions.Value;
 }
 
-<section id="contact" class="contact contact-page">
-    <div class="container">
-        <div class="contact-shell">
-            <div class="contact-heading">
-                <span class="page-kicker">Gürpak</span>
-                <h1>Bizim ile iletişime geçin!</h1>
+<main id="main">
+    <section class="page-hero page-hero-compact">
+        <div class="container">
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">@site.District / @site.City</span>
+                    <h1>Gürpak Halı Yıkama İletişim</h1>
+                </div>
+                <ol class="page-breadcrumb">
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li>İletişim</li>
+                </ol>
             </div>
-
-            <div class="contact-layout">
-                <div class="contact-map-card">
-                    <iframe src="@mapUrl" title="Gürpak konum haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                </div>
-
-                <div class="contact-info-stack">
-                    <a class="contact-info-card" href="@($"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(Model?.Location ?? locationText)}")" target="_blank" rel="noopener">
-                        <i class="bi bi-geo-alt"></i>
-                        <span>
-                            <strong>Konum</strong>
-                            <small>@locationText</small>
-                        </span>
-                    </a>
-
-                    <a class="contact-info-card" href="mailto:@email">
-                        <i class="bi bi-envelope"></i>
-                        <span>
-                            <strong>Email</strong>
-                            <small>@email</small>
-                        </span>
-                    </a>
-
-                    <a class="contact-info-card" href="@($"tel:{NormalizePhone(phone)}")">
-                        <i class="bi bi-telephone"></i>
-                        <span>
-                            <strong>Telefon</strong>
-                            <small>@phone</small>
-                        </span>
-                    </a>
-                </div>
-            </div>
-
-            <form id="contactMailForm" role="form" class="php-email-form contact-form" data-email="@email">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <input type="text" name="name" class="form-control" placeholder="İsminiz" required />
-                    </div>
-                    <div class="col-md-6">
-                        <input type="email" class="form-control" name="email" placeholder="Email Adresi" required />
-                    </div>
-                </div>
-                <input type="text" class="form-control" name="subject" placeholder="Konu" required />
-                <textarea class="form-control" name="message" rows="5" placeholder="Mesajınız." required></textarea>
-                <div class="contact-form-actions">
-                    <button type="submit">Mesaj Gönder</button>
-                    <span>Mail uygulamanız açılarak mesaj hazırlanır.</span>
-                </div>
-            </form>
         </div>
-    </div>
-</section>
+    </section>
+
+    <section id="contact" class="contact contact-page">
+        <div class="container">
+            <div class="contact-shell">
+                <div class="contact-heading">
+                    <span class="page-kicker">Hızlı Randevu</span>
+                    <h2>Beylikdüzü halı yıkama için bize ulaşın</h2>
+                </div>
+
+                <div class="contact-layout">
+                    <div class="contact-map-card">
+                        <iframe src="@site.MapEmbedUrl" title="Gürpak Halı Yıkama Beylikdüzü konum haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    </div>
+
+                    <div class="contact-info-stack">
+                        <a class="contact-info-card" href="@($"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(site.Address)}")" target="_blank" rel="noopener">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>
+                                <strong>Konum</strong>
+                                <small>@site.Address</small>
+                            </span>
+                        </a>
+
+                        <a class="contact-info-card" href="mailto:@site.Email">
+                            <i class="bi bi-envelope"></i>
+                            <span>
+                                <strong>E-posta</strong>
+                                <small>@site.Email</small>
+                            </span>
+                        </a>
+
+                        <a class="contact-info-card js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone">
+                            <i class="bi bi-telephone"></i>
+                            <span>
+                                <strong>Telefon</strong>
+                                <small>@site.Phone</small>
+                            </span>
+                        </a>
+
+                        <a class="contact-info-card" href="@site.WhatsAppUrl" target="_blank" rel="noopener">
+                            <i class="bi bi-whatsapp"></i>
+                            <span>
+                                <strong>WhatsApp</strong>
+                                <small>Hızlı mesaj gönder</small>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <form id="contactMailForm" role="form" class="contact-form" data-email="@site.Email">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="name" class="form-control" placeholder="İsminiz" required />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="tel" class="form-control" name="phone" placeholder="Telefon numaranız" required />
+                        </div>
+                    </div>
+                    <input type="text" class="form-control" name="subject" placeholder="Hizmet talebiniz" required />
+                    <textarea class="form-control" name="message" rows="5" placeholder="Mesajınız"></textarea>
+                    <div class="contact-form-actions">
+                        <button type="submit">Mesaj Gönder</button>
+                        <span>Mail uygulamanız açılarak mesaj hazırlanır.</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
 
 @section Scripts {
     <script>
@@ -79,50 +102,16 @@
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
 
-                const targetEmail = form.dataset.email || 'info@temizpakhaliyikama.com';
+                const targetEmail = form.dataset.email || '@site.Email';
                 const formData = new FormData(form);
                 const name = formData.get('name') || '';
-                const sender = formData.get('email') || '';
+                const phone = formData.get('phone') || '';
                 const subject = formData.get('subject') || 'İletişim Formu';
                 const message = formData.get('message') || '';
-                const body = `İsim: ${name}\nEmail: ${sender}\n\n${message}`;
+                const body = `İsim: ${name}\nTelefon: ${phone}\n\n${message}`;
 
                 window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
             });
         });
     </script>
-}
-
-@functions {
-    private static string[] SplitFeatureValue(string value)
-    {
-        return (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    }
-
-    private static string GetFeatureValue(string[] values, int index, string fallback)
-    {
-        return index >= 0 && index < values.Length && !string.IsNullOrWhiteSpace(values[index]) ? values[index] : fallback;
-    }
-
-    private static string BuildMapUrl(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "https://www.google.com/maps?q=Istanbul%20Turkey&output=embed";
-        }
-
-        var trimmed = value.Trim();
-        if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-        {
-            return trimmed;
-        }
-
-        return $"https://www.google.com/maps?q={Uri.EscapeDataString(trimmed)}&output=embed";
-    }
-
-    private static string NormalizePhone(string value)
-    {
-        return new string((value ?? string.Empty).Where(character => char.IsDigit(character) || character == '+').ToArray());
-    }
 }

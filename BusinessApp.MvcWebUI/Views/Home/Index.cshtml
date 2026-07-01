@@ -1,166 +1,212 @@
-﻿@model BusinessApp.CarpetWash.MvcWebUI.Models.HomeViewModel
-@using BusinessApp.CarpetWash.Entities.Concrete.Enums
-
+@model BusinessApp.CarpetWash.MvcWebUI.Models.HomeViewModel
+@using BusinessApp.CarpetWash.Entities.Concrete
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using BusinessApp.CarpetWash.MvcWebUI.Shared
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
 @{
     Layout = "_Layout";
+    var site = SiteOptions.Value;
+    var cmsServices = Model.Services?.Where(service => service.IsActive).ToList() ?? new List<Content>();
+    var existingSlugs = cmsServices.Select(service => service.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    var serviceCards = cmsServices
+        .Select(service => new
+        {
+            service.Title,
+            service.Slug,
+            Excerpt = service.Excerpt,
+            Image = string.IsNullOrWhiteSpace(service.Image) ? "hali-yikama.png" : service.Image
+        })
+        .Concat(SeoDefaults.Services
+            .Where(service => !existingSlugs.Contains(service.Slug))
+            .Select(service => new
+            {
+                service.Title,
+                service.Slug,
+                Excerpt = service.Intro,
+                service.Image
+            }))
+        .Take(6)
+        .ToList();
 }
 
-<!-- ======= BannerSection ======= -->
-@await Html.PartialAsync("~/Views/Home/Partials/_BannerSectionPartial.cshtml", Model.banners)
 <main id="main">
-    <!-- ======= Cta Section ======= -->
-    <section id="cta" class="cta">
-        <div class="container">
-            @{
-                var homeFeatureExcerpt = Model.HomeFeature.Where(x => x.Type == ContentType.HomeFeatureExcerpt).SingleOrDefault();
-
-                if (homeFeatureExcerpt != null)
+    <section class="conversion-hero">
+        @{
+            var activeBanners = Model.banners?.Where(banner => banner.IsActive).ToList() ?? new List<BusinessApp.CarpetWash.Entities.Concrete.Banner>();
+        }
+        @if (activeBanners.Any())
+        {
+            <div id="homeBannerCarousel" class="carousel slide carousel-fade hero-banner-carousel" data-bs-ride="carousel" data-bs-interval="5500" aria-hidden="true">
+                <div class="carousel-inner">
+                    @for (var i = 0; i < activeBanners.Count; i++)
+                    {
+                        var banner = activeBanners[i];
+                        <div class="carousel-item @(i == 0 ? "active" : "")" style="background-image: url('/images/banner/@banner.Image');"></div>
+                    }
+                </div>
+                @if (activeBanners.Count > 1)
                 {
-                    <div class="row">
-                        <div class="col-lg-9 text-center text-lg-left">
-                            <h3><span>@homeFeatureExcerpt.Title</span></h3>
-                            <p> @homeFeatureExcerpt.Excerpt</p>
-                        </div>
-                        <div class="col-lg-3 cta-btn-container text-center">
-                            <a class="cta-btn align-middle" asp-controller="Home" asp-action="About" asp-route-type="@ContentType.AboutFeature">Detay</a>
-                        </div>
+                    <div class="carousel-indicators">
+                        @for (var i = 0; i < activeBanners.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#homeBannerCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-label="Banner @(i + 1)"></button>
+                        }
                     </div>
                 }
-            }
-        </div>
-    </section><!-- End Cta Section -->
-    <!-- ======= Portfolio Section ======= -->
-    <section id="portfolio" class="portfolio">
-        <div class="container">
-
-            <div class="section-title" data-aos="fade-up">
-                <h2><span>Gürpak</span> <strong>Temizlik Hizmetleri</strong></h2>
             </div>
-
-            <div class="row portfolio-container" data-aos="fade-in">
-                @{
-                    var services = Model.Services;
-
-                    foreach (var item in services)
-                    {
-                        <div class="col-lg-4 col-md-6 portfolio-item filter-app">
-                            <img src="images/content/@item.Image" class="img-fluid" alt="">
-                            <div class="portfolio-info" style="opacity: 0.8;">
-                                <h4>@item.Title</h4>
-                                <p>@item.Excerpt</p>
-                                <a href="#" class="venobox preview-link" title=""><i class="bx bx-plus"></i></a>
-                                <a href="/@item.Slug-@item.Id" class="details-link" title="Daha Fazla"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    }
-                }
-            </div>
-
-        </div>
-    </section><!-- End Portfolio Section -->
-    <!-- ======= About Us Section ======= -->
-    <section id="about-us" class="about-us">
+        }
         <div class="container">
-            <div class="row no-gutters">
-                <div class="image col-xl-5 d-flex align-items-stretch justify-content-center justify-content-lg-start" data-aos="fade-right"> </div>
-
-                <div class="col-xl-7 ps-0 ps-lg-5 pe-lg-1 d-flex align-items-stretch">
-                    <div class="content d-flex flex-column justify-content-center">
-
-                        @{
-                            var homeFeature = Model.HomeFeature.Where(x => x.Type == ContentType.HomeFeature).SingleOrDefault();
-                            if (homeFeature != null)
-                            {
-                                <h3 data-aos="fade-up">@homeFeature.Title</h3>
-                                <p data-aos="fade-up"> @homeFeature.Excerpt </p>
-
-                                string[] splitFeatureTitles = SplitFeatureValue(homeFeature.FeatureTitles);
-                                string[] splitFeatureDetails = SplitFeatureValue(homeFeature.FeatureDetails);
-                                string[] featureIcons = { "bx bx-receipt", "bx bx-cube-alt", "bx bx-images", "bx bx-shield" };
-                                var featureCount = Math.Min(4, Math.Max(splitFeatureTitles.Length, splitFeatureDetails.Length));
-
-                                <div class="row">
-                                    @for (var i = 0; i < featureCount; i++)
-                                    {
-                                        <div class="col-md-6 icon-box" data-aos="fade-up" data-aos-delay="@(i * 100)">
-                                            <i class="@featureIcons[i]"></i>
-                                            <h4>@GetFeatureValue(splitFeatureTitles, i, "Öne çıkan hizmet")</h4>
-                                            <p>@GetFeatureValue(splitFeatureDetails, i, homeFeature.Excerpt)</p>
-                                        </div>
-                                    }
-                                </div>
-
-                            }
-
-                        }
-                    </div><!-- End .content-->
+            <div class="conversion-hero-content">
+                <span class="page-kicker">@site.District / @site.City</span>
+                <h1>Beylikdüzü Halı Yıkama ve Profesyonel Temizlik Hizmeti</h1>
+                <p>Gürpak Halı Yıkama; halı, koltuk, stor perde ve yorgan yıkamada güven veren, hızlı iletişim kurulabilen ve yerel ihtiyaçlara odaklanan profesyonel hizmet sunar.</p>
+                <div class="hero-actions">
+                    <a class="btn-get-started js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> Hemen Ara</a>
+                    <a class="btn-whatsapp" href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
                 </div>
-            </div>
-        </div>
-    </section><!-- End About Us Section -->
-
-    <section id="portfolio" class="portfolio">
-        <div class="container">
-            <div class="section-title" data-aos="fade-up">
-                <h2><span>Gürpak Halı Yıkama</span> <strong>Blog İçeriğimiz</strong></h2>
-            </div>
-            <div class="row" data-aos="fade-in">
-
-                @{
-                    foreach (var item in Model.Posts.TakeLast(3))
-                    {
-                        <div class="col-md-4">
-                            <div class="card mb-4 box-shadow">
-                                <img class="card-img-top" src="~/images/content/@item.Image">
-                                <div class="card-body">
-                                    <h3>@item.Title</h3>
-                                    <p class="card-text">@item.Excerpt</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div class="btn-group">
-                                            <a href="/@item.Slug-@item.Id" class="btn btn-outline-light" style="background-color:orangered" role="button">Detay »</a>
-                                        </div>
-                                        <small class="text-muted">9 mins</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-
+                <div class="trust-strip">
+                    <span><i class="bi bi-check2-circle"></i> Beylikdüzü odaklı servis</span>
+                    <span><i class="bi bi-check2-circle"></i> Kolay randevu</span>
+                    <span><i class="bi bi-check2-circle"></i> Özenli teslimat</span>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- ======= Our Clients Section ======= -->
+    <section class="quick-contact">
+        <div class="container">
+            <div class="quick-contact-grid">
+                <a class="js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i><span>Telefon</span><strong>@site.Phone</strong></a>
+                <a href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><span>WhatsApp</span><strong>Hızlı mesaj gönder</strong></a>
+                <a href="/iletisim"><i class="bi bi-envelope"></i><span>Form</span><strong>Randevu talebi bırak</strong></a>
+            </div>
+        </div>
+    </section>
 
-    @await Html.PartialAsync("~/Views/Home/Partials/_TestimonialPartial.cshtml", @Model)
+    <section id="services" class="portfolio">
+        <div class="container">
+            <div class="section-title">
+                <span class="page-kicker">Hizmetlerimiz</span>
+                <h2>Beylikdüzü için temizlik çözümleri</h2>
+                <p>Hizmetlerimizi spam anahtar kelime kullanmadan, ihtiyacınızı net anlatan içeriklerle hazırladık.</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var service in serviceCards)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <article class="conversion-card">
+                            <a href="/hizmetler/@service.Slug">
+                                <img src="~/images/content/@service.Image" alt="@service.Title" width="416" height="312" loading="lazy">
+                            </a>
+                            <div class="conversion-card-body">
+                                <h3><a href="/hizmetler/@service.Slug">@service.Title</a></h3>
+                                <p>@Html.Raw(service.Excerpt)</p>
+                                <a class="service-link" href="/hizmetler/@service.Slug">Detaylı incele <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
 
-</main><!-- End #main -->
+    <section class="why-section">
+        <div class="container">
+            <div class="section-title">
+                <span class="page-kicker">Neden Gürpak?</span>
+                <h2>Güven veren, sade ve takip edilebilir süreç</h2>
+            </div>
+            <div class="why-grid">
+                <div><i class="bi bi-geo-alt"></i><h3>Yerel Odak</h3><p>Beylikdüzü halı yıkama arayan müşteriler için ulaşılabilir ve net iletişim.</p></div>
+                <div><i class="bi bi-brush"></i><h3>Özenli Temizlik</h3><p>Halı, koltuk, perde ve yorgan için ürün türüne uygun işlem yaklaşımı.</p></div>
+                <div><i class="bi bi-chat-dots"></i><h3>Kolay Dönüşüm</h3><p>Telefon, WhatsApp ve form üzerinden hızlı randevu talebi.</p></div>
+                <div><i class="bi bi-shield-check"></i><h3>Güven Unsurları</h3><p>Açık hizmet açıklamaları, sık sorulan sorular ve düzenli iletişim.</p></div>
+            </div>
+        </div>
+    </section>
 
-@{
-    var featureImage = Model.HomeFeature.Where(x => x.Type == ContentType.HomeFeature).SingleOrDefault();
+    <section class="local-service-band">
+        <div class="container">
+            <div>
+                <span class="page-kicker">Beylikdüzü Bölgesinde Hizmet</span>
+                <h2>İstanbul Beylikdüzü halı yıkama talepleriniz için yanınızdayız</h2>
+                <p>Adnan Kahveci, Barış, Cumhuriyet, Kavaklı, Yakuplu ve çevre mahallelerde randevu planı için bize telefon veya WhatsApp üzerinden ulaşabilirsiniz.</p>
+            </div>
+            <a class="btn-get-started" href="/iletisim">İletişime Geç</a>
+        </div>
+    </section>
 
-    if (featureImage != null)
-    {
-        <style>
-            .about-us .image {
-                background: url("images/features/@featureImage.Image") center center no-repeat;
-                background-size: cover;
-                min-height: 400px;
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-title">
+                <span class="page-kicker">SSS</span>
+                <h2>Sık sorulan sorular</h2>
+            </div>
+            <div class="accordion" id="homeFaq">
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">Beylikdüzü'nde halı teslim alıyor musunuz?</button></h3>
+                    <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#homeFaq"><div class="accordion-body">Evet, Beylikdüzü bölgesinde randevuya göre teslim alma ve teslimat planı yapılır.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">WhatsApp üzerinden fiyat bilgisi alabilir miyim?</button></h3>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Evet, ürün türü ve adet bilgisiyle WhatsApp üzerinden hızlıca bilgi alabilirsiniz.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">Koltuk yıkama yerinde mi yapılır?</button></h3>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Koltuk yıkama hizmeti yerinde uygulanacak şekilde planlanır.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-contact">
+        <div class="container">
+            <div class="contact-shell">
+                <div class="contact-heading">
+                    <span class="page-kicker">İletişim</span>
+                    <h2>Randevu talebi bırakın</h2>
+                </div>
+                <div class="contact-layout">
+                    <div class="contact-map-card">
+                        <iframe src="@site.MapEmbedUrl" title="Gürpak Halı Yıkama Beylikdüzü konum haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    </div>
+                    <form id="homeContactForm" class="contact-form" data-email="@site.Email">
+                        <input type="text" name="name" class="form-control" placeholder="Adınız" required>
+                        <input type="tel" name="phone" class="form-control" placeholder="Telefon numaranız" required>
+                        <select name="subject" class="form-control" required>
+                            <option value="Halı Yıkama">Halı Yıkama</option>
+                            <option value="Koltuk Yıkama">Koltuk Yıkama</option>
+                            <option value="Stor Perde Yıkama">Stor Perde Yıkama</option>
+                            <option value="Yorgan Yıkama">Yorgan Yıkama</option>
+                        </select>
+                        <textarea name="message" class="form-control" rows="4" placeholder="Mesajınız"></textarea>
+                        <div class="contact-form-actions">
+                            <button type="submit">Mesaj Gönder</button>
+                            <a href="@site.WhatsAppUrl" target="_blank" rel="noopener">WhatsApp ile yaz</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('homeContactForm');
+            if (!form) {
+                return;
             }
-        </style>
-    }
 
-}
-
-@functions {
-    private static string[] SplitFeatureValue(string value)
-    {
-        return (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    }
-
-    private static string GetFeatureValue(string[] values, int index, string fallback)
-    {
-        return index >= 0 && index < values.Length && !string.IsNullOrWhiteSpace(values[index]) ? values[index] : fallback;
-    }
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const targetEmail = form.dataset.email || '@site.Email';
+                const formData = new FormData(form);
+                const body = `İsim: ${formData.get('name') || ''}\nTelefon: ${formData.get('phone') || ''}\nHizmet: ${formData.get('subject') || ''}\n\n${formData.get('message') || ''}`;
+                window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent('Web Sitesi Randevu Talebi')}&body=${encodeURIComponent(body)}`;
+            });
+        });
+    </script>
 }

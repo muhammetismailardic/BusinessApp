@@ -1,82 +1,41 @@
 @model BusinessApp.CarpetWash.Entities.Concrete.Feature
-
-<section id="breadcrumbs" class="breadcrumbs">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>Bizim Hikayemiz</h2>
-            <ol>
-                <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
-                <li>Hakkımızda</li>
-            </ol>
-        </div>
-    </div>
-</section>
-
-<section id="features" class="features">
-    <div class="container">
-        <div class="section-title" data-aos="fade-up">
-            <h2><strong>@(Model?.Title ?? "Gürpak")</strong></h2>
-            <p>@(Model?.Excerpt ?? "Hizmet bilgilerimiz yakında güncellenecek.")</p>
-        </div>
-
-        @{
-            string[] featureTitles = SplitFeatureValue(Model?.FeatureTitles);
-            string[] featureDetails = SplitFeatureValue(Model?.FeatureDetails);
-            string[] featureImages = SplitFeatureValue(Model?.Image);
-            var tabCount = Math.Min(4, Math.Max(Math.Max(featureTitles.Length, featureDetails.Length), featureImages.Length));
-        }
-
-        @if (tabCount == 0)
-        {
-            <div class="info-wrap text-center">
-                <p>Hakkımızda içerikleri yakında güncellenecek.</p>
-            </div>
-        }
-        else
-        {
-            <div class="row">
-                <div class="col-lg-4 mb-5 mb-lg-0" data-aos="fade-right">
-                    <ul class="nav nav-tabs flex-column">
-                        @for (var i = 0; i < tabCount; i++)
-                        {
-                            <li class="nav-item @(i == 0 ? "" : "mt-2")">
-                                <a class="nav-link @(i == 0 ? "active show" : "")" data-bs-toggle="tab" href="#tab-@(i + 1)">
-                                    <h4>@GetFeatureValue(featureTitles, i, "Öne çıkan özellik")</h4>
-                                    <p>@GetFeatureValue(featureDetails, i, Model?.Excerpt ?? "Detay bilgisi güncellenecek.")</p>
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-                <div class="col-lg-7 ms-auto" data-aos="fade-left" data-aos-delay="100">
-                    <div class="tab-content">
-                        @for (var i = 0; i < tabCount; i++)
-                        {
-                            var image = GetFeatureValue(featureImages, i, null);
-                            <div class="tab-pane @(i == 0 ? "active show" : "")" id="tab-@(i + 1)">
-                                @if (!string.IsNullOrWhiteSpace(image))
-                                {
-                                    <figure>
-                                        <img src="~/images/features/@image" alt="@GetFeatureValue(featureTitles, i, Model?.Title ?? "Feature")" class="img-fluid">
-                                    </figure>
-                                }
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-</section>
-
-@functions {
-    private static string[] SplitFeatureValue(string value)
-    {
-        return (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    }
-
-    private static string GetFeatureValue(string[] values, int index, string fallback)
-    {
-        return index >= 0 && index < values.Length && !string.IsNullOrWhiteSpace(values[index]) ? values[index] : fallback;
-    }
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    var site = SiteOptions.Value;
 }
+
+<main id="main">
+    <section class="page-hero page-hero-compact">
+        <div class="container">
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">@site.BrandName</span>
+                    <h1>Hakkımızda</h1>
+                </div>
+                <ol class="page-breadcrumb">
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li>Hakkımızda</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features about-page">
+        <div class="container">
+            <div class="section-title">
+                <span class="page-kicker">Beylikdüzü Temizlik Hizmeti</span>
+                <h2>@(Model?.Title ?? "Gürpak Halı Yıkama")</h2>
+                <p>@(Model?.Excerpt ?? "Gürpak Halı Yıkama, Beylikdüzü bölgesinde halı, koltuk, stor perde ve yorgan yıkama hizmetlerinde güven veren ve ulaşılabilir bir deneyim sunar.")</p>
+            </div>
+
+            <div class="why-grid">
+                <div><i class="bi bi-geo-alt"></i><h3>Yerel Hizmet</h3><p>Beylikdüzü ve çevresindeki ihtiyaçları odağına alan planlı servis yaklaşımı.</p></div>
+                <div><i class="bi bi-shield-check"></i><h3>Güven</h3><p>Hizmet öncesi ve sonrası açık iletişim, net randevu ve takip edilebilir süreç.</p></div>
+                <div><i class="bi bi-stars"></i><h3>Kalite</h3><p>Halı ve ev tekstili ürünlerinde temiz, ferah ve düzenli teslimat hedefi.</p></div>
+                <div><i class="bi bi-telephone"></i><h3>Kolay Ulaşım</h3><p>Telefon, WhatsApp ve iletişim formu üzerinden hızlı dönüşüm imkanı.</p></div>
+            </div>
+        </div>
+    </section>
+</main>

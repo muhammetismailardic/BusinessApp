@@ -1,40 +1,40 @@
 @model BusinessApp.CarpetWash.MvcWebUI.Models.SideBarViewModel
+@using BusinessApp.CarpetWash.Entities.Concrete
+@using BusinessApp.CarpetWash.Entities.Concrete.Enums
 
 <div class="sidebar modern-sidebar">
     <div class="sidebar-panel">
-        <h3 class="sidebar-title">Search</h3>
-        <form class="sidebar-search" action="">
-            <input type="text" placeholder="Hizmet ara">
-            <button type="submit" aria-label="Ara"><i class="bi bi-search"></i></button>
-        </form>
+        <h2 class="sidebar-title">Hızlı İletişim</h2>
+        <p>Beylikdüzü halı yıkama ve temizlik hizmetleri için iletişim sayfasından talep bırakabilirsiniz.</p>
+        <a class="service-link" href="/iletisim">İletişime Geç <i class="bi bi-arrow-right"></i></a>
     </div>
 
     <div class="sidebar-panel">
-        <h3 class="sidebar-title">Hizmetler</h3>
+        <h2 class="sidebar-title">Hizmetler</h2>
         <ul class="sidebar-link-list">
-            @{
-                foreach (var item in Model.Services)
-                {
-                    <li><a href="/@item.Slug-@item.Id">@item.Title <i class="bi bi-chevron-right"></i></a></li>
-                }
+            @foreach (var item in Model.Services)
+            {
+                <li><a href="@GetContentUrl(item)">@item.Title <i class="bi bi-chevron-right"></i></a></li>
             }
+            <li><a href="/hizmetler/hali-yikama">Halı Yıkama <i class="bi bi-chevron-right"></i></a></li>
+            <li><a href="/hizmetler/koltuk-yikama">Koltuk Yıkama <i class="bi bi-chevron-right"></i></a></li>
+            <li><a href="/hizmetler/stor-perde-yikama">Stor Perde Yıkama <i class="bi bi-chevron-right"></i></a></li>
+            <li><a href="/hizmetler/yorgan-yikama">Yorgan Yıkama <i class="bi bi-chevron-right"></i></a></li>
         </ul>
     </div>
 
     <div class="sidebar-panel">
-        <h3 class="sidebar-title">Yeni Eklenenler</h3>
+        <h2 class="sidebar-title">Yeni Eklenenler</h2>
         <div class="recent-posts">
-            @{
-                foreach (var item in Model.ContentByType)
-                {
-                    <a class="recent-post" href="/@item.Slug-@item.Id">
-                        <img src="~/images/content/@item.Image" alt="@item.Title">
-                        <span>
-                            <strong>@item.Title</strong>
-                            <time>@item.UpdatedAt.ToString("dd.MM.yyyy")</time>
-                        </span>
-                    </a>
-                }
+            @foreach (var item in Model.ContentByType)
+            {
+                <a class="recent-post" href="@GetContentUrl(item)">
+                    <img src="~/images/content/@item.Image" alt="@item.Title" width="74" height="74" loading="lazy">
+                    <span>
+                        <strong>@item.Title</strong>
+                        <time>@item.UpdatedAt.ToString("dd.MM.yyyy")</time>
+                    </span>
+                </a>
             }
         </div>
     </div>
@@ -42,15 +42,25 @@
     @if (Model.Tags.Count != 0)
     {
         <div class="sidebar-panel">
-            <h3 class="sidebar-title">Etiketler</h3>
+            <h2 class="sidebar-title">Etiketler</h2>
             <ul class="tag-list">
-                @{
-                    foreach (var item in Model.Tags)
-                    {
-                        <li><a href="#">@item.Name</a></li>
-                    }
+                @foreach (var item in Model.Tags)
+                {
+                    <li><span>@item.Name</span></li>
                 }
             </ul>
         </div>
     }
 </div>
+
+@functions {
+    private static string GetContentUrl(Content item)
+    {
+        return item.Type switch
+        {
+            ContentType.Service => $"/hizmetler/{item.Slug}",
+            ContentType.Post => $"/blog/{item.Slug}",
+            _ => $"/{item.Slug}-{item.Id}"
+        };
+    }
+}

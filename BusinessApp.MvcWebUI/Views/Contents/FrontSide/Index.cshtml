@@ -1,12 +1,12 @@
 @model BusinessApp.CarpetWash.MvcWebUI.Models.ContentViewModel
+@using BusinessApp.CarpetWash.Entities.Concrete
+@using BusinessApp.CarpetWash.Entities.Concrete.Enums
 @{
     Layout = "_Layout";
-    ViewData["Title"] = ViewBag.IndexName;
 }
 
 <main id="main">
-
-    <section id="breadcrumbs" class="page-hero page-hero-compact">
+    <section class="page-hero page-hero-compact">
         <div class="container">
             <div class="page-hero-inner">
                 <div>
@@ -21,42 +21,35 @@
         </div>
     </section>
 
-    <section id="blog" class="blog content-list-section">
+    <section class="blog content-list-section">
         <div class="container">
-
             <div class="row g-4 align-items-start">
-
                 <div class="col-lg-8 entries">
                     <div class="content-list">
-                        @{
-                            foreach (var item in Model.Contents)
-                            {
-                                <article class="service-card">
-                                    <a class="service-card-media" href="/@item.Slug-@item.Id">
-                                        <img src="~/images/content/@item.Image" alt="@item.Title" class="img-fluid">
-                                    </a>
+                        @foreach (var item in Model.Contents)
+                        {
+                            <article class="service-card">
+                                <a class="service-card-media" href="@GetContentUrl(item)">
+                                    <img src="~/images/content/@item.Image" alt="@item.Title" class="img-fluid" width="360" height="270" loading="lazy">
+                                </a>
 
-                                    <div class="service-card-body">
-                                        <div class="service-meta">
-                                            <span><i class="bi bi-person"></i>@(item.User?.UserName ?? "Gürpak")</span>
-                                            <span><i class="bi bi-calendar3"></i>@item.UpdatedAt.ToString("dd.MM.yyyy")</span>
-                                            <span><i class="bi bi-chat-dots"></i>@(item.Comments?.Count ?? 0)</span>
-                                        </div>
-
-                                        <h2>
-                                            <a href="/@item.Slug-@item.Id">@item.Title</a>
-                                        </h2>
-
-                                        <div class="service-excerpt">
-                                            @Html.Raw(item.Excerpt)
-                                        </div>
-
-                                        <a class="service-link" href="/@item.Slug-@item.Id">
-                                            İncele <i class="bi bi-arrow-right"></i>
-                                        </a>
+                                <div class="service-card-body">
+                                    <div class="service-meta">
+                                        <span><i class="bi bi-person"></i>@(item.User?.UserName ?? "Gürpak")</span>
+                                        <span><i class="bi bi-calendar3"></i>@item.UpdatedAt.ToString("dd.MM.yyyy")</span>
                                     </div>
-                                </article>
-                            }
+
+                                    <h2><a href="@GetContentUrl(item)">@item.Title</a></h2>
+
+                                    <div class="service-excerpt">
+                                        @Html.Raw(item.Excerpt)
+                                    </div>
+
+                                    <a class="service-link" href="@GetContentUrl(item)">
+                                        İncele <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </article>
                         }
                     </div>
 
@@ -66,7 +59,6 @@
                                         page-size="@Model.PageSize"
                                         is-front-side-index="@Model.IsFrontSideIndex">
                     </content-list-pager>
-
                 </div>
 
                 <div class="col-lg-4">
@@ -77,10 +69,19 @@
                         }
                     </div>
                 </div>
-
             </div>
-
         </div>
     </section>
-
 </main>
+
+@functions {
+    private static string GetContentUrl(Content item)
+    {
+        return item.Type switch
+        {
+            ContentType.Service => $"/hizmetler/{item.Slug}",
+            ContentType.Post => $"/blog/{item.Slug}",
+            _ => $"/{item.Slug}-{item.Id}"
+        };
+    }
+}

@@ -72,7 +72,7 @@ namespace BusinessApp.CarpetWash.Business.Concrete
             try
             {
                 var comments = await _commentDal.GetListWithIncludesAsync(
-                    (c => c.Id == contentId),
+                    (c => c.ContentId == contentId),
                         c => c.Include(con => con.User));
                 
                 return comments;

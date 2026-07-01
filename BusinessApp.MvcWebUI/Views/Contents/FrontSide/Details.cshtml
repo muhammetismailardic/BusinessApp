@@ -1,25 +1,19 @@
 @model BusinessApp.CarpetWash.Entities.Concrete.Content
-@using Microsoft.AspNetCore.Identity
 @using BusinessApp.CarpetWash.Entities.Concrete
 @using BusinessApp.CarpetWash.Entities.Concrete.Enums
-
-@inject SignInManager<User> SignInManager
-@inject UserManager<User> UserManager
+@using BusinessApp.CarpetWash.MvcWebUI.Shared
 
 @{
-    ViewData["Title"] = Model.Title.ToString();
-    var pageLabel = Model.Type == ContentType.Service ? "Hizmetler" : "Blog";
+    var pageLabel = Model.Type == ContentType.Service ? "Hizmetler" : (Model.Type == ContentType.ServiceRegion ? "Hizmet Bölgeleri" : "Blog");
+    var pagePath = Model.Type == ContentType.Service ? "/hizmetler" : (Model.Type == ContentType.ServiceRegion ? "/hizmet-bolgeleri" : "/blog");
     var authorName = Model.User?.UserName ?? "Gürpak";
     var authorImage = string.IsNullOrWhiteSpace(Model.User?.Image) ? "anonymous.jpg" : Model.User.Image;
-    var comments = Model.Comments ?? new List<Comment>();
-    var currentUser = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
-    var currentUserName = currentUser?.UserName ?? currentUser?.Name ?? "Kullanıcı";
     var detailText = string.IsNullOrWhiteSpace(Model.Text) ? Model.Excerpt : Model.Text;
+    var serviceFallback = Model.Type == ContentType.Service ? SeoDefaults.FindService(Model.Slug) : null;
 }
 
 <main id="main">
-
-    <section id="breadcrumbs" class="page-hero page-hero-compact">
+    <section class="page-hero page-hero-compact">
         <div class="container">
             <div class="page-hero-inner">
                 <div>
@@ -28,28 +22,26 @@
                 </div>
                 <ol class="page-breadcrumb">
                     <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
-                    <li>@pageLabel</li>
+                    <li><a href="@pagePath">@pageLabel</a></li>
                     <li>@Model.Title</li>
                 </ol>
             </div>
         </div>
     </section>
 
-    <section id="blog" class="blog detail-page-section">
+    <section class="blog detail-page-section">
         <div class="container">
-
             <div class="row g-4 align-items-start">
                 <div class="col-lg-8 entries">
                     <article class="detail-card">
                         <div class="detail-media">
-                            <img src="~/images/content/@Model.Image" alt="@Model.Title" class="img-fluid">
+                            <img src="~/images/content/@Model.Image" alt="@Model.Title" class="img-fluid" width="856" height="482" loading="eager">
                         </div>
 
                         <div class="detail-article-body">
                             <div class="detail-meta">
                                 <span><i class="bi bi-person"></i>@authorName</span>
                                 <span><i class="bi bi-calendar3"></i>@Model.UpdatedAt.ToString("dd.MM.yyyy")</span>
-                                <span><i class="bi bi-chat-dots"></i>@comments.Count Yorum</span>
                             </div>
 
                             <h2 class="detail-title">@Model.Title</h2>
@@ -58,89 +50,84 @@
                                 @Html.Raw(detailText)
                             </div>
 
+                            @if (serviceFallback != null)
+                            {
+                                <h2>Avantajlar</h2>
+                                <ul class="check-list">
+                                    @foreach (var item in serviceFallback.Advantages)
+                                    {
+                                        <li><i class="bi bi-check2-circle"></i> @item</li>
+                                    }
+                                </ul>
+
+                                <h2>Süreç nasıl işliyor?</h2>
+                                <ol class="process-list">
+                                    @foreach (var item in serviceFallback.ProcessSteps)
+                                    {
+                                        <li>@item</li>
+                                    }
+                                </ol>
+                            }
+
                             <div class="detail-footer">
                                 @if (Model.Category != null)
                                 {
-                                    <a class="detail-chip" href="#">@Model.Category.Name</a>
+                                    <span class="detail-chip">@Model.Category.Name</span>
                                 }
 
                                 @foreach (var item in Model.Tags)
                                 {
-                                    <a class="detail-chip" href="#">@item.Name</a>
+                                    <span class="detail-chip">@item.Name</span>
                                 }
                             </div>
                         </div>
                     </article>
 
+                    @if (Model.Type == ContentType.Service)
+                    {
+                        <section class="cta-inline">
+                            <h2>Beylikdüzü'nde bu hizmet için hızlı bilgi alın</h2>
+                            <p>Telefon veya WhatsApp üzerinden randevu talebinizi iletebilirsiniz.</p>
+                            <div class="hero-actions">
+                                <a class="btn-get-started" href="/iletisim">İletişime Geç</a>
+                                <a class="btn-whatsapp" href="/hizmetler">Tüm Hizmetler</a>
+                            </div>
+                        </section>
+                    }
+
+                    @if (serviceFallback != null)
+                    {
+                        <section class="faq-section detail-faq">
+                            <div class="section-title">
+                                <span class="page-kicker">SSS</span>
+                                <h2>Sık sorulan sorular</h2>
+                            </div>
+                            <div class="accordion" id="cmsServiceFaq">
+                                @for (var i = 0; i < serviceFallback.Faqs.Count; i++)
+                                {
+                                    var faq = serviceFallback.Faqs[i];
+                                    var collapseId = $"cmsServiceFaq{i}";
+                                    <div class="accordion-item">
+                                        <h3 class="accordion-header">
+                                            <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                                                @faq.Question
+                                            </button>
+                                        </h3>
+                                        <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#cmsServiceFaq">
+                                            <div class="accordion-body">@faq.Answer</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </section>
+                    }
+
                     <section class="detail-author">
-                        <img src="~/images/users/@authorImage" alt="@authorName">
+                        <img src="~/images/users/@authorImage" alt="@authorName" width="96" height="96" loading="lazy">
                         <div>
                             <span class="page-kicker">Yazar</span>
-                            <h3>@authorName</h3>
+                            <h2>@authorName</h2>
                             <p>@(string.IsNullOrWhiteSpace(Model.User?.Biography) ? "Gürpak Halı Yıkama hizmetleri." : Model.User.Biography)</p>
-                        </div>
-                    </section>
-
-                    <section class="comment-panel">
-                        <div class="reply-form">
-                            <h3>Yorumunuz</h3>
-                            <p>İşaretli alanları doldurunuz.</p>
-
-                            @if (SignInManager.IsSignedIn(User))
-                            {
-                                <form class="comment-form" role="form" asp-controller="Comment" asp-action="Create">
-                                    <input name="ContentId" value="@Model.Id" type="hidden">
-                                    <input name="UserId" value="@currentUser?.Id" type="hidden">
-                                    <input name="IsAnonymous" value="False" type="hidden">
-                                    <input name="Email" value="@currentUser?.Email" type="hidden">
-                                    <input name="Name" value="@currentUserName" type="hidden">
-
-                                    <textarea name="Text" class="form-control" placeholder="Yorumunuz*" required maxlength="512" rows="4"></textarea>
-                                    <button type="submit" class="btn btn-primary">Oluştur</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <form class="comment-form" role="form" asp-controller="Comment" asp-action="Create">
-                                    <input name="ContentId" value="@Model.Id" type="hidden">
-                                    <input name="IsAnonymous" value="True" type="hidden">
-
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <input name="Name" type="text" class="form-control" placeholder="Adınız*" required maxlength="64">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <input name="Email" type="email" class="form-control" placeholder="E-posta adresiniz*" required>
-                                        </div>
-                                    </div>
-
-                                    <textarea name="Text" class="form-control" placeholder="Yorumunuz*" required maxlength="512" rows="4"></textarea>
-                                    <button type="submit" class="btn btn-primary">Oluştur</button>
-                                </form>
-                            }
-                        </div>
-
-                        <div class="comment-list">
-                            <h3>@comments.Count Yorum</h3>
-
-                            @if (!comments.Any())
-                            {
-                                <p class="comment-empty">Henüz yorum yapılmamış.</p>
-                            }
-
-                            @foreach (var item in comments.OrderByDescending(comment => comment.CreatedAt))
-                            {
-                                var userPic = item.User != null ? (item.User.Image == null ? "anonymous.jpg" : item.User.Image) : "anonymous.jpg";
-
-                                <div id="comment-@item.Id" class="comment-item">
-                                    <img src="~/images/users/@userPic" alt="@item.Name">
-                                    <div>
-                                        <h4>@item.Name</h4>
-                                        <time>@(item.UpdatedAt ?? item.CreatedAt).ToString("dd.MM.yyyy")</time>
-                                        <p>@item.Text</p>
-                                    </div>
-                                </div>
-                            }
                         </div>
                     </section>
                 </div>
@@ -153,5 +140,4 @@
             </div>
         </div>
     </section>
-
 </main>

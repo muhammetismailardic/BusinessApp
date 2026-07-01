@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr">
-@using BusinessApp.CarpetWash.MvcWebUI.Shared
-@using BusinessApp.CarpetWash.Entities.Concrete.Enums
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    var site = SiteOptions.Value;
+}
 <head>
     @await Html.PartialAsync("~/Views/Shared/Partials/_HeaderSection.cshtml")
 </head>
@@ -9,13 +13,13 @@
     <div class="top-strip d-none d-lg-block">
         <div class="container d-flex align-items-center justify-content-between">
             <div class="d-flex gap-4">
-                <a href="mailto:info@temizpakhaliyikama.com"><i class="bi bi-envelope"></i> info@temizpakhaliyikama.com</a>
-                <a href="tel:+905302235241"><i class="bi bi-telephone"></i> +90 530 223 5241</a>
+                <a href="mailto:@site.Email"><i class="bi bi-envelope"></i> @site.Email</a>
+                <a class="js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> @site.Phone</a>
+                <span><i class="bi bi-geo-alt"></i> @site.District / @site.City</span>
             </div>
             <div class="social-links">
                 <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
                 <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
             </div>
         </div>
     </div>
@@ -23,9 +27,9 @@
     <header class="site-header sticky-top">
         <nav class="navbar navbar-expand-lg">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index" aria-label="@site.BrandName ana sayfa">
                     <span class="brand-mark">G</span>
-                    <span>Gürpak</span>
+                    <span>@site.BrandName</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
@@ -43,22 +47,22 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
-                    <h3>Gürpak Halı Yıkama</h3>
-                    <p>Bahçelievler, İstanbul genelinde halı, koltuk, stor perde, yorgan ve battaniye yıkama hizmetleri.</p>
+                    <h3>@site.BrandName</h3>
+                    <p>Beylikdüzü bölgesinde halı, koltuk, stor perde ve yorgan yıkama hizmetleri için güven veren, düzenli ve kolay ulaşılabilir temizlik çözümleri.</p>
                     <div class="footer-contact">
-                        <a href="tel:+905302235241"><i class="bi bi-telephone"></i> +90 530 223 5241</a>
-                        <a href="mailto:info@temizpakhaliyikama.com"><i class="bi bi-envelope"></i> info@temizpakhaliyikama.com</a>
+                        <a class="js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> @site.Phone</a>
+                        <a href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp ile yazın</a>
+                        <a href="mailto:@site.Email"><i class="bi bi-envelope"></i> @site.Email</a>
                     </div>
                 </div>
                 <div class="col-lg-2 col-md-6">
                     <h4>Site Haritası</h4>
                     <ul>
                         <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Service" asp-route-IsFrontSideIndex="@true">Hizmetler</a></li>
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.ServiceRegion" asp-route-IsFrontSideIndex="@true">Bölgeler</a></li>
-                        <li><a asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Post" asp-route-IsFrontSideIndex="@true">Blog</a></li>
-                        <li><a asp-controller="Home" asp-action="About" asp-route-type="@ContentType.AboutFeature">Hakkımızda</a></li>
-                        <li><a asp-controller="Home" asp-action="Contact" asp-route-type="@ContentType.ContactFeature">İletişim</a></li>
+                        <li><a href="/hizmetler">Hizmetler</a></li>
+                        <li><a href="/blog">Blog</a></li>
+                        <li><a href="/hakkimizda">Hakkımızda</a></li>
+                        <li><a href="/iletisim">İletişim</a></li>
                     </ul>
                 </div>
                 <div class="col-lg-3 col-md-6">
@@ -66,24 +70,28 @@
                     @await Component.InvokeAsync("Services")
                 </div>
                 <div class="col-lg-3 col-md-6">
-                    <h4>Hizmet Bölgelerimiz</h4>
-                    <p>Güncel temizlik yöntemlerini takip ederek düzenli, güvenilir ve özenli hizmet sunuyoruz.</p>
-                    <form class="newsletter-form" action="#" method="post">
-                        <input type="email" name="email" placeholder="E-posta adresiniz" aria-label="E-posta adresiniz">
-                        <button type="submit">Abone Ol</button>
-                    </form>
+                    <h4>Beylikdüzü'nde Hizmet</h4>
+                    <p>Randevu, teslim alma ve hizmet detayları için telefon veya WhatsApp üzerinden hızlıca bilgi alabilirsiniz.</p>
+                    <ul>
+                        <li><a href="/gizlilik-politikasi">Gizlilik Politikası</a></li>
+                        <li><a href="/kvkk">KVKK</a></li>
+                    </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <span>&copy; @DateTime.Now.Year Gürpak Halı Yıkama</span>
+                <span>&copy; @DateTime.Now.Year @site.BrandName</span>
                 <div class="social-links">
                     <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
                     <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
                 </div>
             </div>
         </div>
     </footer>
+
+    <div class="floating-cta" aria-label="Hızlı iletişim">
+        <a class="floating-cta-phone js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone" aria-label="Telefonla ara"><i class="bi bi-telephone-fill"></i><span>Ara</span></a>
+        <a class="floating-cta-whatsapp" href="@site.WhatsAppUrl" target="_blank" rel="noopener" aria-label="WhatsApp ile yaz"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></a>
+    </div>
 
     <a href="#" class="back-to-top" aria-label="Yukarı çık"><i class="bi bi-arrow-up"></i></a>
     @await Html.PartialAsync("~/Views/Shared/Partials/_ScriptSection.cshtml")

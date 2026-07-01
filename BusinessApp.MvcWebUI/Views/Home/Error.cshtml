@@ -1,0 +1,35 @@
+@{
+    var statusCode = ViewData["StatusCode"] as int? ?? 500;
+    var isNotFound = statusCode == 404;
+}
+<main id="main">
+    <section class="page-hero page-hero-compact">
+        <div class="container">
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">@statusCode</span>
+                    <h1>@(isNotFound ? "Sayfa Bulunamadı" : "Bir Sorun Oluştu")</h1>
+                </div>
+                <ol class="page-breadcrumb">
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li>Hata</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section class="legal-page">
+        <div class="container">
+            <article class="detail-card">
+                <div class="detail-article-body">
+                    <h2>@(isNotFound ? "Aradığınız sayfa taşınmış olabilir." : "İsteğinizi şu anda tamamlayamıyoruz.")</h2>
+                    <p>@(isNotFound ? "Hizmetler sayfasından Beylikdüzü halı yıkama, koltuk yıkama ve diğer hizmetlere ulaşabilirsiniz." : "Lütfen kısa süre sonra tekrar deneyin veya iletişim kanallarımız üzerinden bize ulaşın.")</p>
+                    <div class="hero-actions">
+                        <a class="btn-get-started" href="/">Ana Sayfa</a>
+                        <a class="btn-whatsapp" href="/iletisim">İletişim</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>

@@ -1,20 +1,20 @@
-@using BusinessApp.CarpetWash.Entities.Concrete.Enums
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    var site = SiteOptions.Value;
+}
 <ul class="navbar-nav ms-auto align-items-lg-center">
     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+    <li class="nav-item"><a class="nav-link" href="/hizmetler">Hizmetler</a></li>
+    <li class="nav-item"><a class="nav-link" href="/blog">Blog</a></li>
+    <li class="nav-item"><a class="nav-link" href="/hakkimizda">Hakkımızda</a></li>
+    <li class="nav-item"><a class="nav-link" href="/iletisim">İletişim</a></li>
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Service">Hizmetler</a>
+        <a class="nav-link nav-cta js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> Ara</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.ServiceRegion">Hizmet Bölgeleri</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Contents" asp-action="Index" asp-route-type="@ContentType.Post">Blog</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Home" asp-action="About" asp-route-type="@ContentType.AboutFeature">Hakkımızda</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Home" asp-action="Contact" asp-route-type="@ContentType.ContactFeature">İletişim</a>
+        <a class="nav-link nav-cta" href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
     </li>
     @await Html.PartialAsync("~/Views/Shared/Partials/_LoginPartial.cshtml")
 </ul>

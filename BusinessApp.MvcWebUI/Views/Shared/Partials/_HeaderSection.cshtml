@@ -1,24 +1,71 @@
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using BusinessApp.CarpetWash.MvcWebUI.Shared
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
 @{
-    if (ViewBag.JasonLd != null)
+    var site = SiteOptions.Value;
+    var seo = ViewData["Seo"] as SeoMetadata ?? new SeoMetadata
     {
-        <script type="application/ld+json">
-            @Html.Raw(ViewBag.JasonLd)
-        </script>
-    }
+        Title = "Beylikdüzü Halı Yıkama | Gürpak Halı Yıkama",
+        Description = "Beylikdüzü halı yıkama, koltuk yıkama, stor perde ve yorgan yıkama hizmetleri için Gürpak Halı Yıkama ile iletişime geçin.",
+        CanonicalPath = Context.Request.Path.Value
+    };
+    var title = string.IsNullOrWhiteSpace(seo.Title) ? "Gürpak Halı Yıkama" : seo.Title;
+    var description = string.IsNullOrWhiteSpace(seo.Description)
+        ? "Beylikdüzü halı yıkama ve temizlik hizmetleri için Gürpak Halı Yıkama."
+        : seo.Description;
+    var canonical = !string.IsNullOrWhiteSpace(seo.CanonicalUrl)
+        ? seo.CanonicalUrl
+        : site.BuildUrl(seo.CanonicalPath ?? Context.Request.Path.Value);
+    var image = !string.IsNullOrWhiteSpace(seo.ImageUrl)
+        ? seo.ImageUrl
+        : site.BuildUrl("/assets/img/favicon.png");
 }
-
-<meta name="google-site-verification" content="kpHUkYzzXZxrHWkNDPdu9Anb_XIZ6ZAkPKWqnGDW1G0" />
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>@ViewData["Title"]</title>
-<meta content="" name="description">
-<meta content="" name="keywords">
+@if (!string.IsNullOrWhiteSpace(site.GoogleVerificationCode))
+{
+    <meta name="google-site-verification" content="@site.GoogleVerificationCode" />
+}
+<title>@title</title>
+<meta name="description" content="@description">
+<meta name="robots" content="@seo.Robots">
+<link rel="canonical" href="@canonical">
+
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="@site.BrandName">
+<meta property="og:type" content="@seo.Type">
+<meta property="og:title" content="@title">
+<meta property="og:description" content="@description">
+<meta property="og:url" content="@canonical">
+<meta property="og:image" content="@image">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="@title">
+<meta name="twitter:description" content="@description">
+<meta name="twitter:image" content="@image">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://code.jquery.com">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="~/assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
 <link href="~/assets/css/modern.css" rel="stylesheet" asp-append-version="true">
+
+<script type="application/ld+json">
+    @Html.Raw(SeoSchemaBuilder.LocalBusiness(site))
+</script>
+@if (ViewBag.JasonLd != null)
+{
+    <script type="application/ld+json">
+        @Html.Raw(ViewBag.JasonLd)
+    </script>
+}
+@foreach (var jsonLd in seo.JsonLd)
+{
+    <script type="application/ld+json">
+        @Html.Raw(jsonLd)
+    </script>
+}
 
 @await Component.InvokeAsync("LoginModel")
 @await Component.InvokeAsync("RegisterModel")

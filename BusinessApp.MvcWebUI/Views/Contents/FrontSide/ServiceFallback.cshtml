@@ -1,0 +1,116 @@
+@model BusinessApp.CarpetWash.MvcWebUI.Models.ServiceSeoPage
+@using BusinessApp.CarpetWash.MvcWebUI.Models
+@using Microsoft.Extensions.Options
+@inject IOptions<SiteOptions> SiteOptions
+@{
+    var site = SiteOptions.Value;
+}
+
+<main id="main">
+    <section class="page-hero page-hero-compact">
+        <div class="container">
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">Hizmetler</span>
+                    <h1>@Model.Title</h1>
+                </div>
+                <ol class="page-breadcrumb">
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li><a href="/hizmetler">Hizmetler</a></li>
+                    <li>@Model.Title</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section class="service-detail-fallback">
+        <div class="container">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-8">
+                    <article class="detail-card">
+                        <div class="detail-media">
+                            <img src="~/images/content/@Model.Image" alt="@Model.Title" class="img-fluid" width="856" height="482" loading="eager">
+                        </div>
+                        <div class="detail-article-body">
+                            <p class="lead">@Model.Intro</p>
+                            <div class="detail-content">
+                                <p>@Model.Detail</p>
+                            </div>
+
+                            <h2>Avantajlar</h2>
+                            <ul class="check-list">
+                                @foreach (var item in Model.Advantages)
+                                {
+                                    <li><i class="bi bi-check2-circle"></i> @item</li>
+                                }
+                            </ul>
+
+                            <h2>Süreç nasıl işliyor?</h2>
+                            <ol class="process-list">
+                                @foreach (var item in Model.ProcessSteps)
+                                {
+                                    <li>@item</li>
+                                }
+                            </ol>
+
+                            <section class="cta-inline">
+                                <h2>@site.District içinde hızlı randevu alın</h2>
+                                <p>@Model.Title hizmeti için telefon veya WhatsApp üzerinden bilgi alabilirsiniz.</p>
+                                <div class="hero-actions">
+                                    <a class="btn-get-started js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> @site.Phone</a>
+                                    <a class="btn-whatsapp" href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                                </div>
+                            </section>
+                        </div>
+                    </article>
+
+                    <section class="faq-section detail-faq">
+                        <div class="section-title">
+                            <span class="page-kicker">SSS</span>
+                            <h2>Sık sorulan sorular</h2>
+                        </div>
+                        <div class="accordion" id="serviceFaq">
+                            @for (var i = 0; i < Model.Faqs.Count; i++)
+                            {
+                                var faq = Model.Faqs[i];
+                                var collapseId = $"serviceFaq{i}";
+                                <div class="accordion-item">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                                            @faq.Question
+                                        </button>
+                                    </h3>
+                                    <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#serviceFaq">
+                                        <div class="accordion-body">@faq.Answer</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-lg-4">
+                    <aside class="sidebar-sticky">
+                        <div class="sidebar-panel">
+                            <h2 class="sidebar-title">Hızlı İletişim</h2>
+                            <p>Beylikdüzü @Model.Title.ToLowerInvariant() hizmeti için hemen bilgi alın.</p>
+                            <div class="footer-contact">
+                                <a class="js-call-link" href="tel:@site.PhoneHref" data-phone="@site.Phone"><i class="bi bi-telephone"></i> @site.Phone</a>
+                                <a href="@site.WhatsAppUrl" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+                            </div>
+                        </div>
+                        <div class="sidebar-panel">
+                            <h2 class="sidebar-title">Diğer Hizmetler</h2>
+                            <ul class="sidebar-link-list">
+                                <li><a href="/hizmetler/hali-yikama">Halı Yıkama <i class="bi bi-chevron-right"></i></a></li>
+                                <li><a href="/hizmetler/koltuk-yikama">Koltuk Yıkama <i class="bi bi-chevron-right"></i></a></li>
+                                <li><a href="/hizmetler/stor-perde-yikama">Stor Perde Yıkama <i class="bi bi-chevron-right"></i></a></li>
+                                <li><a href="/hizmetler/yorgan-yikama">Yorgan Yıkama <i class="bi bi-chevron-right"></i></a></li>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

@@ -14,7 +14,7 @@ using BusinessApp.CarpetWash.MvcWebUI.Shared;
 using Microsoft.AspNetCore.Hosting;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Authorization;
-using Schema.NET;
+using Microsoft.Extensions.Options;
 
 namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 {
@@ -27,9 +27,10 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
         private readonly ICommentService _commentService;
         private readonly UserManager<User> _userManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly SiteOptions _siteOptions;
         private FileExtentions _fileExtentions;
 
-        public ContentsController(IContentService contentService, ICategoryService categoryService, UserManager<User> userManager, IWebHostEnvironment webHostEnvironment, ITagService tagService, ICommentService commentService)
+        public ContentsController(IContentService contentService, ICategoryService categoryService, UserManager<User> userManager, IWebHostEnvironment webHostEnvironment, ITagService tagService, ICommentService commentService, IOptions<SiteOptions> siteOptions)
         {
             _contentService = contentService;
             _categoryService = categoryService;
@@ -37,7 +38,98 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             _tagService = tagService;
             _commentService = commentService;
             _webHostEnvironment = webHostEnvironment;
+            _siteOptions = siteOptions.Value;
             _fileExtentions = new FileExtentions(_webHostEnvironment);
+        }
+
+        [Route("hizmetler")]
+        public Task<IActionResult> Services(int page = 1)
+        {
+            return FrontSideIndex(
+                ContentType.Service,
+                page,
+                "Beylikdüzü Halı Yıkama Hizmetleri",
+                "Beylikdüzü halı yıkama, koltuk yıkama, stor perde yıkama ve yorgan yıkama hizmetleri için Gürpak Halı Yıkama çözümlerini inceleyin.",
+                "/hizmetler");
+        }
+
+        [Route("blog")]
+        public Task<IActionResult> Blog(int page = 1)
+        {
+            return FrontSideIndex(
+                ContentType.Post,
+                page,
+                "Blog | Gürpak Halı Yıkama",
+                "Halı yıkama, koltuk temizliği, stor perde bakımı ve Beylikdüzü temizlik hizmetleri hakkında pratik bilgiler.",
+                "/blog");
+        }
+
+        [Route("hizmet-bolgeleri")]
+        public Task<IActionResult> ServiceRegions(int page = 1)
+        {
+            return FrontSideIndex(
+                ContentType.ServiceRegion,
+                page,
+                "Hizmet Bölgeleri | Gürpak Halı Yıkama",
+                "Gürpak Halı Yıkama'nın Beylikdüzü ve İstanbul çevresindeki hizmet bölgelerini inceleyin.",
+                "/hizmet-bolgeleri");
+        }
+
+        [Route("hizmetler/{slug}")]
+        public async Task<IActionResult> ServiceDetails(string slug)
+        {
+            var content = await FindContentBySlugAsync(ContentType.Service, slug);
+            if (content != null)
+            {
+                SetContentSeo(content, $"/hizmetler/{content.Slug}", "Hizmetler", "/hizmetler");
+                return View("FrontSide/Details", content);
+            }
+
+            var fallback = SeoDefaults.FindService(slug);
+            if (fallback == null)
+            {
+                return NotFound();
+            }
+
+            var seo = new SeoMetadata
+            {
+                Title = fallback.SeoTitle,
+                Description = fallback.Description,
+                CanonicalPath = $"/hizmetler/{fallback.Slug}",
+                ImageUrl = _siteOptions.BuildUrl($"/images/content/{fallback.Image}")
+            };
+            seo.JsonLd.Add(SeoSchemaBuilder.Breadcrumb(_siteOptions, ("Anasayfa", "/"), ("Hizmetler", "/hizmetler"), (fallback.Title, $"/hizmetler/{fallback.Slug}")));
+            seo.JsonLd.Add(SeoSchemaBuilder.Service(_siteOptions, fallback));
+            ViewData["Seo"] = seo;
+            ViewData["Title"] = seo.Title;
+
+            return View("FrontSide/ServiceFallback", fallback);
+        }
+
+        [Route("blog/{slug}")]
+        public async Task<IActionResult> BlogDetails(string slug)
+        {
+            var content = await FindContentBySlugAsync(ContentType.Post, slug);
+            if (content == null)
+            {
+                return NotFound();
+            }
+
+            SetContentSeo(content, $"/blog/{content.Slug}", "Blog", "/blog");
+            return View("FrontSide/Details", content);
+        }
+
+        [Route("hizmet-bolgeleri/{slug}")]
+        public async Task<IActionResult> ServiceRegionDetails(string slug)
+        {
+            var content = await FindContentBySlugAsync(ContentType.ServiceRegion, slug);
+            if (content == null)
+            {
+                return NotFound();
+            }
+
+            SetContentSeo(content, $"/hizmet-bolgeleri/{content.Slug}", "Hizmet Bölgeleri", "/hizmet-bolgeleri");
+            return View("FrontSide/Details", content);
         }
 
         // GET: Contents
@@ -47,6 +139,11 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             if (!IsFrontSideIndex && !User.IsInRole("Administrator"))
             {
                 return Forbid();
+            }
+
+            if (IsFrontSideIndex)
+            {
+                return RedirectPermanent(GetListPath(type, page));
             }
 
             ICollection<Content> contents;
@@ -76,17 +173,7 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 
             if (IsFrontSideIndex)
             {
-                int pageSize = 3;
-                var frontSideContents = new ContentViewModel()
-                {
-                    Contents = contents.OrderByDescending(x => x.UpdatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToList(),
-                    PageCount = (int)Math.Ceiling(contents.Count / (double)pageSize),
-                    PageSize = pageSize,
-                    CurrentPage = page,
-                    Type = type,
-                    IsFrontSideIndex = IsFrontSideIndex
-                };
-                return View("FrontSide/Index", frontSideContents);
+                return await FrontSideIndex(type, page, ViewBag.IndexName, ViewBag.IndexName, GetListPath(type, 1));
             }
             return View(contents.OrderByDescending(x => x.UpdatedAt));
         }
@@ -109,9 +196,7 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
 
             if (IsFrontSideDetails)
             {
-                ViewBag.JasonLd = StructuredDataSet(content).ToString();
-
-                return View("FrontSide/Details", content);
+                return RedirectPermanent(GetContentPath(content));
             }
 
             if (!User.IsInRole("Administrator"))
@@ -120,6 +205,142 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
             }
 
             return View(content);
+        }
+
+        private async Task<IActionResult> FrontSideIndex(ContentType type, int page, string title, string description, string canonicalPath)
+        {
+            var contents = await _contentService.GetAllContentsAsync(type);
+            var contentList = contents.Where(content => content.IsActive).ToList();
+
+            if (type == ContentType.Service)
+            {
+                var existingSlugs = contentList.Select(content => content.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var missingFallbacks = SeoDefaults.Services
+                    .Where(service => !existingSlugs.Contains(service.Slug))
+                    .Select(service => new Content
+                    {
+                        Id = 0,
+                        Type = ContentType.Service,
+                        Title = service.Title,
+                        Slug = service.Slug,
+                        Excerpt = service.Intro,
+                        Image = service.Image,
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow,
+                        Comments = new List<BusinessApp.CarpetWash.Entities.Concrete.Comment>(),
+                        Tags = new List<Tag>()
+                    });
+
+                contentList.AddRange(missingFallbacks);
+            }
+
+            var pageSize = 6;
+            page = Math.Max(1, page);
+            var pageCount = Math.Max(1, (int)Math.Ceiling(contentList.Count / (double)pageSize));
+            page = Math.Min(page, pageCount);
+
+            var seo = new SeoMetadata
+            {
+                Title = title,
+                Description = description,
+                CanonicalPath = page > 1 ? $"{canonicalPath}?page={page}" : canonicalPath
+            };
+            seo.JsonLd.Add(SeoSchemaBuilder.Breadcrumb(_siteOptions, ("Anasayfa", "/"), (GetListTitle(type), canonicalPath)));
+            ViewData["Seo"] = seo;
+            ViewData["Title"] = title;
+            ViewBag.IndexName = GetListTitle(type);
+
+            var frontSideContents = new ContentViewModel
+            {
+                Contents = contentList.OrderByDescending(x => x.UpdatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+                PageCount = pageCount,
+                PageSize = pageSize,
+                CurrentPage = page,
+                Type = type,
+                IsFrontSideIndex = true
+            };
+
+            return View("FrontSide/Index", frontSideContents);
+        }
+
+        private async Task<Content> FindContentBySlugAsync(ContentType type, string slug)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                return null;
+            }
+
+            var contents = await _contentService.GetAllContentsAsync(type);
+            return contents.FirstOrDefault(content =>
+                content.IsActive &&
+                string.Equals(content.Slug, slug, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void SetContentSeo(Content content, string canonicalPath, string parentName, string parentPath)
+        {
+            var fallbackService = content.Type == ContentType.Service ? SeoDefaults.FindService(content.Slug) : null;
+            var description = fallbackService?.Description ?? SeoSchemaBuilder.StripHtml(content.Excerpt);
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                description = $"{content.Title} hakkında detaylı bilgi ve Beylikdüzü bölgesinde Gürpak Halı Yıkama hizmetleri.";
+            }
+
+            var seo = new SeoMetadata
+            {
+                Title = fallbackService?.SeoTitle ?? $"{content.Title} | Gürpak Halı Yıkama",
+                Description = description.Length > 160 ? description.Substring(0, 157) + "..." : description,
+                CanonicalPath = canonicalPath,
+                ImageUrl = string.IsNullOrWhiteSpace(content.Image) ? null : _siteOptions.BuildUrl($"/images/content/{content.Image}"),
+                Type = content.Type == ContentType.Post ? "article" : "website"
+            };
+
+            seo.JsonLd.Add(SeoSchemaBuilder.Breadcrumb(_siteOptions, ("Anasayfa", "/"), (parentName, parentPath), (content.Title, canonicalPath)));
+            if (content.Type == ContentType.Post)
+            {
+                seo.JsonLd.Add(SeoSchemaBuilder.Article(_siteOptions, content, canonicalPath));
+            }
+            else if (content.Type == ContentType.Service)
+            {
+                seo.JsonLd.Add(SeoSchemaBuilder.Service(_siteOptions, content));
+            }
+
+            ViewData["Seo"] = seo;
+            ViewData["Title"] = seo.Title;
+        }
+
+        private static string GetListTitle(ContentType type)
+        {
+            return type switch
+            {
+                ContentType.Service => "Hizmetler",
+                ContentType.ServiceRegion => "Hizmet Bölgeleri",
+                ContentType.Post => "Blog",
+                _ => "İçerikler"
+            };
+        }
+
+        private static string GetListPath(ContentType type, int page)
+        {
+            var path = type switch
+            {
+                ContentType.Service => "/hizmetler",
+                ContentType.ServiceRegion => "/hizmet-bolgeleri",
+                ContentType.Post => "/blog",
+                _ => "/"
+            };
+
+            return page > 1 ? $"{path}?page={page}" : path;
+        }
+
+        private static string GetContentPath(Content content)
+        {
+            return content.Type switch
+            {
+                ContentType.Service => $"/hizmetler/{content.Slug}",
+                ContentType.Post => $"/blog/{content.Slug}",
+                _ => $"/{content.Slug}-{content.Id}"
+            };
         }
 
         // GET: Contents/Create
@@ -426,59 +647,5 @@ namespace BusinessApp.CarpetWash.MvcWebUI.Controllers
                 _ => "Post"
             };
         }
-
-        #region Tools
-        private Article StructuredDataSet(Content _content)
-        {
-            //TODO: Logo Ekle..
-            var organization = new Organization()
-            {
-                Name = "TemizPak Hali Yikama",
-                Email = "info.temizpakhaliyikama.com ",
-
-                Address = new PostalAddress()
-                {
-                    StreetAddress = "Mareşal Fevzi Çakmak Caddesi",
-                    AddressLocality = "Beylikdüzü",
-                    AddressRegion = "İstanbul",
-                    PostalCode = "34128",
-                    AddressCountry = "Türkiye"
-                },
-
-                Url = new Uri("https://www.temizpakhaliyikama.com/"),
-                Logo = new Uri("https://www.temizpakhaliyikama.com/assets/img/favicon.png"),
-                //SameAs = new Uri("https://www.facebook.com/")
-            };
-
-            Uri ImageUri = new Uri("https://www.temizpakhaliyikama.com/images/content/" + _content.Image.ToString());
-
-            //TODO: This will be changes with logo image
-            Uri OrgLogoUri = new Uri("https://www.temizpakhaliyikama.com/assets/img/favicon.png");
-
-            Person author = new Person();
-            author.Name = _content.User.UserName;
-
-            //Getting Structured Data.
-            var contentStructuredSchema = new Schema.NET.Article()
-            {
-                Author = author,
-                Creator = author,
-                DatePublished = new DateTimeOffset(_content.CreatedAt, TimeSpan.Zero),
-                DateModified = new DateTimeOffset(_content.UpdatedAt, TimeSpan.Zero),
-                Description = _content.Excerpt,
-                Headline = _content.Title,
-                Publisher = new Organization() { Name = "TemizPak Halı Yıkama", Logo = new ImageObject() { Url = OrgLogoUri } },
-                ArticleBody = _content.Excerpt,
-                Name = _content.Title,
-                Image = ImageUri,
-                MainEntityOfPage = new Values<ICreativeWork, Uri>(new Uri("https://www.temizpakhaliyikama.com/" + _content.Slug + "-" + _content.Id)),
-                ThumbnailUrl = ImageUri,
-                CopyrightHolder = organization,
-            };
-
-            return contentStructuredSchema;
-        }
-        #endregion
-
     }
 }

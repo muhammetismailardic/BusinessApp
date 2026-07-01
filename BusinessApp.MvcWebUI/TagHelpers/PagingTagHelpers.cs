@@ -36,23 +36,22 @@ namespace BusinessApp.CarpetWash.MvcWebUI.TagHelpers
             output.Attributes.SetAttribute("aria-label", "Sayfalar");
 
             var stringBuilder = new StringBuilder();
-            var isFrontSideIndex = IsFrontSideIndex.ToString().ToLowerInvariant();
             stringBuilder.Append("<ul class=\"pagination justify-content-center\">");
 
-            AppendPageItem(stringBuilder, CurrentPage - 1, CurrentPage <= 1, false, "<i class=\"bi bi-chevron-left\"></i>", isFrontSideIndex);
+            AppendPageItem(stringBuilder, CurrentPage - 1, CurrentPage <= 1, false, "<i class=\"bi bi-chevron-left\"></i>");
 
             for (int i = 1; i <= PageCount; i++)
             {
-                AppendPageItem(stringBuilder, i, false, i == CurrentPage, i.ToString(), isFrontSideIndex);
+                AppendPageItem(stringBuilder, i, false, i == CurrentPage, i.ToString());
             }
 
-            AppendPageItem(stringBuilder, CurrentPage + 1, CurrentPage >= PageCount, false, "<i class=\"bi bi-chevron-right\"></i>", isFrontSideIndex);
+            AppendPageItem(stringBuilder, CurrentPage + 1, CurrentPage >= PageCount, false, "<i class=\"bi bi-chevron-right\"></i>");
             stringBuilder.Append("</ul>");
 
             output.Content.SetHtmlContent(stringBuilder.ToString());
         }
 
-        private void AppendPageItem(StringBuilder stringBuilder, int page, bool isDisabled, bool isActive, string label, string isFrontSideIndex)
+        private void AppendPageItem(StringBuilder stringBuilder, int page, bool isDisabled, bool isActive, string label)
         {
             var itemClasses = new StringBuilder("page-item");
             if (isDisabled)
@@ -65,12 +64,28 @@ namespace BusinessApp.CarpetWash.MvcWebUI.TagHelpers
                 itemClasses.Append(" active");
             }
 
-            var href = isDisabled
-                ? "#"
-                : $"/Content/Index?type={CurrentType}&IsFrontSideIndex={isFrontSideIndex}&page={page}";
+            var href = isDisabled ? "#" : GetPageHref(page);
 
             var ariaCurrent = isActive ? " aria-current=\"page\"" : string.Empty;
             stringBuilder.Append($"<li class=\"{itemClasses}\"><a class=\"page-link\" href=\"{href}\"{ariaCurrent}>{label}</a></li>");
+        }
+
+        private string GetPageHref(int page)
+        {
+            if (!IsFrontSideIndex)
+            {
+                return $"/Content/Index/?type={CurrentType}&IsFrontSideIndex=false&page={page}";
+            }
+
+            var path = CurrentType switch
+            {
+                ContentType.Service => "/hizmetler",
+                ContentType.ServiceRegion => "/hizmet-bolgeleri",
+                ContentType.Post => "/blog",
+                _ => "/"
+            };
+
+            return page <= 1 ? path : $"{path}?page={page}";
         }
     }
 }

@@ -1,0 +1,28 @@
+<main id="main">
+    <section class="page-hero page-hero-compact">
+        <div class="container">
+            <div class="page-hero-inner">
+                <div>
+                    <span class="page-kicker">Bilgilendirme</span>
+                    <h1>@ViewData["PageTitle"]</h1>
+                </div>
+                <ol class="page-breadcrumb">
+                    <li><a asp-controller="Home" asp-action="Index">Anasayfa</a></li>
+                    <li>@ViewData["PageTitle"]</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section class="legal-page">
+        <div class="container">
+            <article class="detail-card">
+                <div class="detail-article-body">
+                    <p>@ViewData["PageBody"]</p>
+                    <p>Bu sayfadaki bilgiler web sitesi üzerinden alınan talepler ve hizmet iletişimi süreçleri için hazırlanmıştır. Detaylı bilgi için iletişim kanallarımızı kullanabilirsiniz.</p>
+                    <a class="btn-get-started" href="/iletisim">İletişime Geç</a>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
